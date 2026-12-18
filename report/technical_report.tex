@@ -1,0 +1,396 @@
+% AIE231 Neural Networks Course Project — Final Verified IEEE Conference Technical Report
+% Strictly aligned to the 10 mandatory sections in AIE231 Specification Section 6.2
+% Target length: 8 to 10 pages (excluding References and Appendix)
+% Every numerical claim and figure is verified directly from Colab T4 execution artifacts.
+
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{multirow}
+
+\begin{document}
+
+\title{AI-Based Pneumonia Detection from Pediatric Chest X-Ray Images: A Comparative Study of Custom CNN and VGG16 Transfer Learning Architectures}
+
+\author{
+\IEEEauthorblockN{Nada Hesham Hassan (24100651), Ali Mohamed Ali (24100583),\\
+Mohamed Tarek Ahmed (22100190), Aya Nasser Mohamed (24100509)}
+\IEEEauthorblockA{Faculty of Computer Science \& Engineering, Alamein International University, Egypt\\
+Course: AIE231 --- Neural Networks}
+}
+
+\maketitle
+
+% ============================================================================
+% SECTION 1: ABSTRACT
+% ============================================================================
+\begin{abstract}
+Rapid triage of pediatric pneumonia from chest radiographs is clinically urgent yet constrained by radiologist availability. This work delivers a complete, reproducible deep learning engineering workflow for binary radiograph classification (\texttt{NORMAL} vs.\ \texttt{PNEUMONIA}) on the Kermany et al.\ (2018) pediatric dataset (5,854 verified radiographs after excluding 2 corrupted files). Prioritizing engineering rigor over headline accuracy, we address the inadequate 16-image official validation split via leak-free patient-grouped 85/15 splitting (\texttt{StratifiedGroupKFold}, zero train--validation patient or MD5 overlap), implement two non-deep baselines, and evaluate three TensorFlow/Keras architectures with exact hand-verified parameter counts: a 4-block Custom CNN (423,361 params), a frozen ImageNet VGG16 model (14,846,273 total; 131,585 trainable), and a fine-tuned VGG16 unfreezing \texttt{block5} (7,211,009 trainable). Across 27 controlled runs on a free Google Colab T4 GPU (every run completing under the 30-minute limit), we execute optimizer comparisons, one-factor-at-a-time hyperparameter sweeps, four mandatory ablation studies, manual \texttt{tf.GradientTape} backpropagation verification, and three-seed stability testing. On the untouched 624-image held-out test set, our fine-tuned VGG16 achieves \textbf{92.63\% accuracy}, \textbf{0.9189 Macro-F1}, \textbf{98.21\% Pneumonia Recall}, \textbf{83.33\% Specificity}, and \textbf{0.9812 ROC-AUC} at threshold 0.50 (three-seed test ROC-AUC $0.9810 \pm 0.0005$; validation-tuned threshold 0.12 pushes Pneumonia Recall to 99.49\% with only 2 False Negatives while exposing test-set acquisition shift on \texttt{NORMAL2-IM-*} scans). Grad-CAM error analysis across 20 misclassified scans, TFLite quantization (87.3\% disk compression to 14.24 MB), unit-tested CI, and a responsive FastAPI Medical AI Web Dashboard complete the system. This project is strictly an educational prototype and is not clinically validated.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Chest X-Ray, Pneumonia Detection, Convolutional Neural Networks, Transfer Learning, VGG16, Grad-CAM, Error Analysis, Reproducible Machine Learning.
+\end{IEEEkeywords}
+
+% ============================================================================
+% SECTION 2: INTRODUCTION AND PROBLEM STATEMENT
+% ============================================================================
+\section{Introduction and Problem Statement}
+\textbf{Problem Statement.} Pediatric triage clinicians and radiology trainees need a rapid decision-support screening tool capable of flagging anterior-posterior pediatric chest radiographs suspicious for pneumonia (\texttt{Class 1: PNEUMONIA}) versus healthy lungs (\texttt{Class 0: NORMAL}). Classification mistakes carry strongly asymmetric costs: a \emph{False Negative} (missing an infected child) delays antibiotic or supportive intervention and risks severe clinical deterioration, whereas a \emph{False Positive} triggers secondary radiologist review and elevates clinical workload without directly endangering the patient.
+
+\textbf{Task Specification and Primary Metric Justification.} Each raw radiograph is decoded as a 3-channel RGB image resized to $224 \times 224 \times 3$. Every deep network emits a single sigmoid probability $\hat{p} = P(y=1 \mid x)$ optimized with Binary Cross-Entropy (BCE) loss:
+\begin{equation}
+\mathcal{L}_{\text{BCE}}(y, \hat{p}) = -\frac{1}{N}\sum_{i=1}^{N} \left[ y_i \log(\hat{p}_i) + (1 - y_i)\log(1 - \hat{p}_i) \right].
+\end{equation}
+Because \texttt{PNEUMONIA} represents 74.0\% of the training partition and \texttt{NORMAL} only 26.0\%, neither raw accuracy nor unconstrained recall suffices: predicting \texttt{PNEUMONIA} for every scan yields 74.77\% validation accuracy and 100.0\% Pneumonia Recall while achieving 0.0\% Specificity. We therefore adopt \textbf{Macro-F1} as our primary model-selection metric (weighting minority \texttt{NORMAL} and majority \texttt{PNEUMONIA} equally), paired with \textbf{Pneumonia Recall (Sensitivity)} and \textbf{Specificity} as clinical guard metrics, alongside threshold-independent \textbf{ROC-AUC} and \textbf{PR-AUC}.
+
+% ============================================================================
+% SECTION 3: DATASET AND EXPLORATORY ANALYSIS
+% ============================================================================
+\section{Dataset and Exploratory Data Analysis}
+We use the retrospective pediatric chest radiograph dataset of Kermany et al.~\cite{kermany2018} (CC BY 4.0 license; patients aged 1--5 years from Guangzhou Women and Children's Medical Center), fetched automatically via KaggleHub (\texttt{paultimothymooney/chest-xray-pneumonia}) in \texttt{data/download\_dataset.py}, preserving original clinical filenames.
+
+\subsection{Automated Dataset Audit and Imperfections}
+Programmatic auditing in \texttt{src/data.py} uncovered multiple real-world data quality issues:
+\begin{itemize}
+\item \textbf{Corrupted Images:} Out of 5,856 downloaded JPEGs, 2 files (\texttt{IM-0515-0001.jpeg} and \texttt{person55\_bacteria\_264.jpeg}) failed Pillow decoding and were cleanly excluded, leaving \textbf{5,854 valid radiographs} (exceeding the 5,000-image AIE231 minimum).
+\item \textbf{Class Imbalance and Subtypes:} Overall valid counts are 4,272 \texttt{PNEUMONIA} (2,779 bacterial, 1,493 viral) and 1,582 \texttt{NORMAL} (imbalance ratio 2.70:1; \texttt{NORMAL} is the minority class).
+\item \textbf{Tiny Official Validation Split:} The publisher's \texttt{val/} directory holds only 16 images (8 \texttt{NORMAL}, 8 \texttt{PNEUMONIA}), where a single error shifts accuracy by 6.25\%.
+\item \textbf{Heterogeneous Dimensions and Color Modes:} Widths span 384--2,916 px (median 1,281 px) and heights span 127--2,713 px (median 888 px); 5,571 scans (95.2\%) are 1-channel grayscale (\texttt{L}) while 283 (4.8\%) are 3-channel \texttt{RGB}.
+\item \textbf{Duplicates and Patient Overlap Audit:} MD5 hashing identified 62 exact duplicate rows (5,822 unique MD5s; zero exact MD5 overlap between development and test sets), and perceptual dHash flagged 1,688 near-duplicate rows (129 cross-split). Parsing genuine Kermany patient IDs achieved 100.0\% coverage (3,117 unique patients) and revealed an important pre-existing benchmark artifact: \textbf{170 patient IDs overlap between Kermany's official train and test partitions} (142 overlapping our final train and test splits), which we document transparently rather than silently altering the official held-out test benchmark.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/eda_01_class_distribution.png}
+\caption{Original Kaggle partitions (tiny 16-image validation split) versus re-engineered leak-free patient-grouped 85/15 development splits.}
+\label{fig:eda_dist}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/eda_04_image_dimensions.png}
+\caption{Native radiograph dimensions (width 384--2,916 px, height 127--2,713 px) and aspect ratio distributions across classes.}
+\label{fig:eda_dims}
+\end{figure}
+
+\subsection{Confounding Factors and EDA-Driven Modelling Decisions}
+Visual inspection (\texttt{eda\_02}, \texttt{eda\_03}) and intensity histograms (\texttt{eda\_05}) expose variable exposure brightness, black collimation borders, patient tilt, and embedded \texttt{R}/\texttt{L} side markers---creating shortcut risks that we explicitly audit with Grad-CAM in Section~\ref{sec:results}. Table~\ref{tab:eda_decisions} links every EDA finding directly to a modelling decision.
+
+\begin{table}[t]
+\centering
+\caption{Actionable EDA Findings Mapped to Modelling Decisions}
+\label{tab:eda_decisions}
+\begin{tabular}{@{}p{3.5cm}p{4.7cm}@{}}
+\toprule
+\textbf{Verified EDA Finding} & \textbf{Modelling Decision} \\
+\midrule
+Official \texttt{val} has only 16 images & Pool \texttt{train+val}; create patient-grouped 85/15 split; lock official 624-image \texttt{test}. \\
+2 corrupted JPEGs, 26 dev MD5 dups & Filter unreadable files and deduplicate dev MD5s before splitting. \\
+100\% patient IDs parsed; multi-view scans & Split dev via \texttt{StratifiedGroupKFold} on \texttt{patient\_id} (0 train--val overlap). \\
+2.70:1 imbalance (\texttt{NORMAL} minority) & Select via Macro-F1; fit balanced class weights ($w_0=1.923, w_1=0.676$) on Train only. \\
+Mixed \texttt{L}/\texttt{RGB}, sizes 127--2,916 px & Shared TF RGB decoding + $224\times224$ resize in \texttt{src/preprocessing.py}. \\
+Thoracic orientation constraints & Small rotation ($\pm10.8^\circ$), zoom ($\pm10\%$), shift ($\pm5\%$), exposure jitter; no vertical/default horizontal flips. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 4: METHODOLOGY
+% ============================================================================
+\section{Methodology}
+
+\subsection{Leak-Free Splitting, Preprocessing, and Augmentation}
+The official held-out \texttt{test} split (624 images: 234 \texttt{NORMAL}, 390 \texttt{PNEUMONIA}) remained strictly untouched during all training, tuning, ablation, and selection steps. Original \texttt{train} and \texttt{val} images were pooled, 26 internal exact MD5 duplicates were removed, and the remaining 5,204 scans were split using \texttt{StratifiedGroupKFold(n\_splits=7, group=patient\_id, seed=42)} into \textbf{4,427 training} (1,151 \texttt{NORMAL}, 3,276 \texttt{PNEUMONIA}; 75.96\%) and \textbf{777 validation} (196 \texttt{NORMAL}, 581 \texttt{PNEUMONIA}; 13.33\%) radiographs with verified \texttt{train\_val\_patient\_overlap = 0} and \texttt{train\_val\_md5\_overlap = 0} (saved in \texttt{data/manifests/}).
+
+Training (\texttt{tf.data}) and inference (\texttt{predict.py}, Streamlit) share \texttt{src/preprocessing.py} using identical \texttt{tf.io.decode\_image} decoding (bit-exact parity verified in \texttt{tests/test\_inference.py}). Custom CNN and MLP normalize RGB pixels to $[0,1]$, whereas VGG16 applies \texttt{vgg16.preprocess\_input} (RGB-to-BGR + ImageNet mean subtraction) exactly once. Augmentation (rotation $\pm10.8^\circ$, zoom $\pm10\%$, translation $\pm5\%$, brightness $\pm12$, contrast $[0.9,1.1]$ implemented in pure float32 tensor ops for TF 2.21 GPU compatibility) runs strictly on training data. Balanced class weights ($w_0=1.9231$, $w_1=0.6757$) are computed strictly from training labels.
+
+\subsection{Baseline Models}
+Before building deep CNNs, two benchmarks were established on identical splits:
+\begin{enumerate}
+\item \textbf{Baseline 1 (Majority Class):} Predicts \texttt{PNEUMONIA} for all inputs, attaining 74.77\% validation / 62.50\% test accuracy and 100\% Pneumonia Recall, but 0.00\% Specificity and 0.3846 test Macro-F1.
+\item \textbf{Baseline 2 (Single-Hidden-Layer MLP):} Flattens $64\times64\times3$ radiographs ($12{,}288$ inputs) into \texttt{Dense(128, ReLU)}, \texttt{Dropout(0.3)}, and \texttt{Dense(1, Sigmoid)} ($1{,}573{,}121$ trainable parameters). Despite reaching 0.9406 validation Macro-F1 in 63.3s, it degrades to 77.40\% accuracy, 42.31\% Specificity, and 0.7145 Macro-F1 on the held-out test set due to lack of spatial weight sharing.
+\end{enumerate}
+
+\subsection{Neural Network Architectures and Justifications}
+All three required TensorFlow/Keras models were implemented in \texttt{src/models.py} using a flattened Functional graph (enabling complete layer-by-layer auditing and direct Grad-CAM access):
+\begin{itemize}
+\item \textbf{Model A (Custom CNN from Scratch):} Four convolutional blocks ($32 \to 64 \to 128 \to 256$ filters, $3\times3$ kernels, \texttt{same} padding, He initialization~\cite{he2015}), each with Batch Normalization~\cite{ioffe2015}, ReLU, and $2\times2$ MaxPooling, followed by \texttt{GlobalAveragePooling2D} (GAP), \texttt{Dropout(0.4)}~\cite{srivastava2014}, \texttt{Dense(128, ReLU)}, \texttt{Dropout(0.4)}, and \texttt{Dense(1, Sigmoid, float32)}.
+\item \textbf{Model B (VGG16 Frozen Transfer Learning):} ImageNet-pretrained VGG16~\cite{simonyan2015} (\texttt{include\_top=False}, all 13 Conv2D layers frozen) followed by GAP (reducing $7\times7\times512 = 25{,}088$ activations to 512, preventing a 6.4M-parameter \texttt{Flatten} head), \texttt{Dropout(0.4)}, \texttt{Dense(256, ReLU)}, \texttt{Dropout(0.3)}, and \texttt{Dense(1, Sigmoid)}.
+\item \textbf{Model C (VGG16 Fine-Tuning):} Initialized from Model B's best validation checkpoint, keeping \texttt{block1}--\texttt{block4} frozen while unfreezing only \texttt{block5} (\texttt{block5\_conv1..3}) and retraining with a low learning rate ($3\times10^{-5}$) to adapt high-level feature maps to pulmonary opacities without catastrophic forgetting.
+\end{itemize}
+
+\subsection{Manual Parameter Calculations Verified Against \texttt{model.summary()}}
+Using $\text{Conv2D} = (F^2 C_{\text{in}} + 1)\times\text{filters}$, $\text{BN} = 4C_{\text{in}}$ ($2C_{\text{in}}$ trainable $\gamma,\beta$ + $2C_{\text{in}}$ non-trainable moving stats), and $\text{Dense} = d_{\text{in}} u + u$, every layer of all models was computed by hand and asserted identical to \texttt{model.summary()} in \texttt{tests/test\_models.py} (Table~\ref{tab:hand_params}). Notably, Model A uses $3.7\times$ fewer parameters than the 1-layer $64\times64$ MLP (423K vs.\ 1.57M) thanks to $3\times3$ weight sharing and GAP.
+
+\begin{table}[t]
+\centering
+\caption{Hand-Calculated Parameter Budgets Verified Against \texttt{model.summary()} (Exact Match, Zero Discrepancy)}
+\label{tab:hand_params}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Input} & \textbf{Trainable} & \textbf{Non-Train.} & \textbf{Total} \\
+\midrule
+Baseline 2: MLP & $64^2\times3$ & 1,573,121 & 0 & 1,573,121 \\
+Model A: Custom CNN & $224^2\times3$ & 422,401 & 960 & 423,361 \\
+Model B: VGG16 Frozen & $224^2\times3$ & 131,585 & 14,714,688 & 14,846,273 \\
+Model C: VGG16 Fine-Tuned & $224^2\times3$ & 7,211,009 & 7,635,264 & 14,846,273 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Manual \texttt{tf.GradientTape} Training Step Verification}
+Executing \texttt{src/gradient\_tape\_demo.py} on a real 16-image chest X-ray mini-batch ($224\times224\times3$, Model A, Adam $\text{LR}=10^{-4}$, seed 42) demonstrated explicit forward pass, BCE loss computation, reverse-mode differentiation via \texttt{tape.gradient}, and weight updates via \texttt{apply\_gradients}. Executed output confirmed monotonic loss decrease from \textbf{0.722699} before Step 1 to \textbf{0.643587} after Step 1 ($\Delta = -0.0791$, global gradient L2 norm $2.9889$) and \textbf{0.518757} after Step 5, with verified L2 weight delta \textbf{0.272519} (Fig.~\ref{fig:gradtape}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/gradient_tape_loss.png}
+\caption{Executed manual \texttt{tf.GradientTape} verification on a real 16-image training batch (Model A): BCE loss drops strictly from 0.7227 to 0.5188 over 5 steps.}
+\label{fig:gradtape}
+\end{figure}
+
+% ============================================================================
+% SECTION 5: EXPERIMENTS
+% ============================================================================
+\section{Experiments: Tuning and Ablation Studies}
+All 27 neural network runs executed on a free Google Colab T4 GPU with \texttt{mixed\_float16} (float32 output head), EarlyStopping (patience 5 on \texttt{val\_loss}), ReduceLROnPlateau, and complete logging in \texttt{experiments/experiment\_log.csv}. Every single run satisfied the $<30$-minute requirement (longest run: 25.14 min; tuning/ablation runs: 3.0--6.4 min; 3-seed fine-tuning runs: 6.9--9.7 min).
+
+\subsection{Controlled Optimizer Comparison and One-Factor Tuning}
+Fixing Model A (\texttt{base\_filters=32}, \texttt{BS=32}, \texttt{LR=1e-3}, seed 42), we first compared SGD, SGD+Momentum ($\beta=0.9$), and Adam~\cite{kingma2015}, then swept LR, batch size, and convolutional filter width one factor at a time (Table~\ref{tab:tuning}, Fig.~\ref{fig:tuning_opt}). Adam clearly outperformed SGD (+27.9 pp Macro-F1) and SGD+Momentum (+4.2 pp) under identical settings. Smaller batch size (\texttt{BS=16}, Macro-F1 0.9110) outperformed \texttt{BS=64} (0.7891, sharp-minima degradation), higher LR ($5\times10^{-3}$) accelerated scratch CNN convergence (0.9085, AUC 0.9837), and narrower filter width (\texttt{base\_filters=16}) generalized well (0.9174) by curbing overfitting on 4,427 images.
+
+\begin{table}[t]
+\centering
+\caption{Phase 5 \& 6 Controlled Tuning Results on Validation Set (Model A Custom CNN, Seed 42)}
+\label{tab:tuning}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Study} & \textbf{Variant} & \textbf{Time(s)} & \textbf{Mac-F1} & \textbf{Spec} & \textbf{AUC} \\
+\midrule
+\multirow{3}{*}{Optimizer} & SGD (LR=$10^{-3}$) & 209.0 & 0.5845 & 0.9796 & 0.8722 \\
+ & SGD+Mom (0.9) & 189.5 & 0.8216 & 0.8418 & 0.9238 \\
+ & \textbf{Adam (LR=$10^{-3}$)} & 190.5 & \textbf{0.8637} & 0.8316 & \textbf{0.9448} \\
+\midrule
+\multirow{3}{*}{Learn.\ Rate} & LR = $10^{-4}$ & 188.5 & 0.8493 & 0.8622 & 0.9439 \\
+ & LR = $10^{-3}$ & 188.5 & 0.8691 & 0.8265 & 0.9475 \\
+ & \textbf{LR = $5\times10^{-3}$} & 341.3 & \textbf{0.9085} & \textbf{0.9541} & \textbf{0.9837} \\
+\midrule
+\multirow{3}{*}{Batch Size} & \textbf{BS = 16} & 273.6 & \textbf{0.9110} & 0.8112 & \textbf{0.9761} \\
+ & BS = 32 & 188.5 & 0.8691 & 0.8265 & 0.9475 \\
+ & BS = 64 & 237.3 & 0.7891 & 0.6786 & 0.9040 \\
+\midrule
+\multirow{3}{*}{Arch.\ Width} & \textbf{BaseFilters = 16} & 290.8 & \textbf{0.9174} & \textbf{0.9235} & 0.9776 \\
+ & BaseFilters = 32 & 188.5 & 0.8691 & 0.8265 & 0.9475 \\
+ & BaseFilters = 64 & 342.8 & 0.8955 & 0.7551 & \textbf{0.9820} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/tuning_optimizer.png}
+\caption{Controlled Optimizer Comparison on Model A (fixed LR=$10^{-3}$, BS=32, seed=42): Adam outperforms SGD and SGD+Momentum.}
+\label{fig:tuning_opt}
+\end{figure}
+
+\subsection{Four Mandatory Controlled Ablation Studies}
+Table~\ref{tab:ablations} reports all four controlled ablations on identical partitions:
+\begin{enumerate}
+\item \textbf{Dropout ON vs.\ OFF:} Turning Dropout OFF raised validation Macro-F1 (0.9092 vs.\ 0.8553) because Model A already combines BatchNorm, GAP, and augmentation; applying double 0.4 Dropout on a compact 128-unit head slightly underfits before EarlyStopping triggers.
+\item \textbf{Augmentation ON vs.\ OFF:} Medically constrained augmentation improved threshold-independent \textbf{ROC-AUC (0.9738 vs.\ 0.9655)} and \textbf{NORMAL Specificity (97.45\% vs.\ 94.90\%)}.
+\item \textbf{Class Weights ON vs.\ OFF:} Directly verifying minority-class recall impact, class weights boosted minority \textbf{\texttt{NORMAL} Specificity/Recall by +10.72 percentage points (80.61\% $\to$ 91.33\%)} while trading off Pneumonia Recall (96.90\% $\to$ 87.78\%) at default threshold 0.50.
+\item \textbf{Frozen vs.\ Fine-Tuned VGG16:} Unfreezing \texttt{block5} at $\text{LR}=3\times10^{-5}$ delivered the decisive leap, raising validation Macro-F1 from \textbf{0.9335 to 0.9558}, Specificity from \textbf{93.88\% to 99.49\%}, and ROC-AUC from \textbf{0.9868 to 0.9975} (Fig.~\ref{fig:abl4}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Phase 7 Four Mandatory Controlled Ablation Studies (Validation Set, Seed 42)}
+\label{tab:ablations}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Ablation} & \textbf{Variant} & \textbf{Mac-F1} & \textbf{Rec(P)} & \textbf{Spec(N)} & \textbf{AUC} \\
+\midrule
+\multirow{2}{*}{\#1 Dropout} & ON (0.4) & 0.8553 & 0.8744 & 0.9031 & 0.9536 \\
+ & OFF (0.0) & \textbf{0.9092} & 0.9243 & 0.9388 & \textbf{0.9847} \\
+\midrule
+\multirow{2}{*}{\#2 Augment.} & ON (Medical) & 0.8563 & 0.8451 & \textbf{0.9745} & \textbf{0.9738} \\
+ & OFF & 0.8724 & 0.8761 & 0.9490 & 0.9655 \\
+\midrule
+\multirow{2}{*}{\#3 Class Wt.} & ON ($w_0=1.92$) & 0.8616 & 0.8778 & \textbf{0.9133} & 0.9509 \\
+ & OFF (1.0/1.0) & 0.9010 & 0.9690 & 0.8061 & 0.9734 \\
+\midrule
+\multirow{2}{*}{\#4 VGG16} & Frozen Base & 0.9335 & 0.9518 & 0.9388 & 0.9868 \\
+ & \textbf{Fine-Tuned} & \textbf{0.9558} & \textbf{0.9553} & \textbf{0.9949} & \textbf{0.9975} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/ablation_4_vgg16_finetune.png}
+\caption{Ablation \#4: Unfreezing VGG16 \texttt{block5} improves Validation Macro-F1 (0.9335 $\to$ 0.9558), Specificity (93.88\% $\to$ 99.49\%), and ROC-AUC (0.9868 $\to$ 0.9975).}
+\label{fig:abl4}
+\end{figure}
+
+% ============================================================================
+% SECTION 6: RESULTS AND ERROR ANALYSIS
+% ============================================================================
+\section{Results and Error Analysis}
+\label{sec:results}
+
+\subsection{Validation Selection, Three-Seed Stability, and Held-Out Test Evaluation}
+Based strictly on validation performance, \textbf{Model C (VGG16 Fine-Tuned \texttt{block5})} was selected and trained across three random seeds ($\{42, 123, 2026\}$), achieving highly stable validation scores: accuracy $0.9683 \pm 0.0041$, Macro-F1 (at 0.50) $0.9594 \pm 0.0052$, validation-tuned Macro-F1 $0.9770 \pm 0.0026$, Specificity $0.9932 \pm 0.0029$, and ROC-AUC $0.9983 \pm 0.0002$ (mean runtime $486.6 \pm 86.6$ s).
+
+Table~\ref{tab:test_results} and Figs.~\ref{fig:test_cm}--\ref{fig:test_roc} present final evaluation on the untouched 624-image held-out test set. Three key scientific insights emerge:
+\begin{enumerate}
+\item \textbf{Transfer Learning Dominance:} Pretrained VGG16 Frozen jumped test Macro-F1 by +31.3 pp over Custom CNN (0.5590 $\to$ 0.8723), and Fine-Tuned VGG16 (at threshold 0.50) achieved our strongest balanced performance: \textbf{92.63\% accuracy, 0.9189 Macro-F1, 98.21\% Pneumonia Recall, 83.33\% Specificity, and 0.9812 ROC-AUC} (only 7 FN and 39 FP).
+\item \textbf{Honest Finding on Custom CNN vs.\ MLP Baseline:} Although Model A Custom CNN achieved higher ranking quality (\textbf{ROC-AUC 0.9270} vs.\ MLP 0.9168), its uncalibrated threshold at 0.50 yielded lower Specificity (19.23\% vs.\ 42.31\%) under test-set shift, resulting in lower Macro-F1 (0.5590 vs.\ 0.7145)---demonstrating why threshold-free AUC and honest baseline comparison are essential.
+\item \textbf{Three-Seed Stability and Threshold Shift:} Across all 3 seeds on test, ROC-AUC was rock-solid at \textbf{$0.9810 \pm 0.0005$} with ultra-high Pneumonia Recall \textbf{$0.9957 \pm 0.0015$}. However, applying the low validation-selected threshold ($0.10$--$0.12$) to the slightly shifted test partition increased False Positives (Specificity $0.5954 \pm 0.0250$, Macro-F1 $0.8163 \pm 0.0122$), whereas keeping the calibrated 0.50 threshold delivered 0.9189 Macro-F1 and 83.33\% Specificity.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Held-Out Test Set Performance (624 Untouched Radiographs)}
+\label{tab:test_results}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model (Threshold)} & \textbf{Acc} & \textbf{Rec(P)} & \textbf{Spec(N)} & \textbf{Mac-F1} & \textbf{AUC} & \textbf{FN/FP} \\
+\midrule
+Maj.\ Baseline (0.50) & 0.6250 & 1.0000 & 0.0000 & 0.3846 & 0.5000 & 0/234 \\
+1-Layer MLP (0.50) & 0.7740 & 0.9846 & 0.4231 & 0.7145 & 0.9168 & 6/135 \\
+Model A: CNN (0.50) & 0.6907 & 0.9897 & 0.1923 & 0.5590 & 0.9270 & 4/189 \\
+Model B: VGG-F (0.50) & 0.8846 & 0.9564 & 0.7650 & 0.8723 & 0.9531 & 17/55 \\
+\textbf{Model C: VGG-FT (0.50)} & \textbf{0.9263} & 0.9821 & \textbf{0.8333} & \textbf{0.9189} & \textbf{0.9812} & \textbf{7/39} \\
+Final VGG-FT (val 0.12) & 0.8558 & \textbf{0.9949} & 0.6239 & 0.8302 & \textbf{0.9812} & \textbf{2/88} \\
+\midrule
+\multicolumn{7}{l}{\textbf{3-Seed Test Mean $\pm$ Std (val thr 0.10--0.12):} Acc $0.8456\pm0.0088$,} \\
+\multicolumn{7}{l}{Rec $0.9957\pm0.0015$, Spec $0.5954\pm0.0250$, Mac-F1 $0.8163\pm0.0122$, \textbf{AUC $0.9810\pm0.0005$}.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/test_confusion_matrix_thr05.png}
+\caption{Held-out test Confusion Matrix for Model C (VGG16 Fine-Tuned, threshold 0.50): 92.63\% accuracy, 98.21\% Pneumonia Recall (7 FN), 83.33\% Specificity (39 FP).}
+\label{fig:test_cm}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/test_roc_pr_curves.png}
+\caption{Held-out test ROC and Precision-Recall curves across baselines and all three neural architectures (Model C achieves 0.9812 ROC-AUC).}
+\label{fig:test_roc}
+\end{figure}
+
+\subsection{Error Analysis on 20 Misclassified Radiographs with Grad-CAM}
+Inspecting the top 20 worst test errors of the validation-tuned model (\texttt{thr=0.12}, 90 total errors: 2 FN, 88 FP) with Grad-CAM~\cite{selvaraju2017} (Fig.~\ref{fig:gradcam_err}) revealed striking diagnostic patterns:
+\begin{itemize}
+\item \textbf{Clinical Subtype Breakdown:} Viral Pneumonia achieved \textbf{0.00\% error (0/148, mean $p=0.979$)}, Bacterial Pneumonia had \textbf{0.83\% error (2/242, mean $p=0.976$)}---only adjacent patient scans \texttt{person154\_bacteria\_728.jpeg} ($p=0.0022$) and \texttt{person153\_bacteria\_726.jpeg} ($p=0.1171$)---while \texttt{NORMAL} incurred \textbf{37.61\% error (88/234, mean $p=0.204$)}.
+\item \textbf{Dominant Failure Pattern (Acquisition Shift):} Remarkably, \textbf{16 of the 18 inspected False Positives belong to the \texttt{NORMAL2-IM-*} filename subgroup} (e.g., \texttt{NORMAL2-IM-0256-0001.jpeg}, $p=0.9999$), whereas only 2 came from \texttt{IM-*}. Grad-CAM overlays show elevated attention near mediastinal borders, diaphragmatic margins, and brightness gradients characteristic of that acquisition subset.
+\item \textbf{Concrete Fix Evaluated:} Recalibrating the operating threshold from the validation-shifted 0.12 back to balanced 0.50 (Table~\ref{tab:test_results}) cut False Positives by \textbf{55.7\% (88 $\to$ 39)}, boosted Specificity by \textbf{+20.9 pp (62.39\% $\to$ 83.33\%)}, and lifted Macro-F1 by \textbf{+8.87 pp (0.8302 $\to$ 0.9189)} while retaining 98.21\% Pneumonia Recall.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/error_analysis_20_gradcam_grid.png}
+\caption{Grad-CAM error analysis across the 20 worst held-out test misclassifications showing true label, subtype, predicted probability, and visual attention.}
+\label{fig:gradcam_err}
+\end{figure}
+
+% ============================================================================
+% SECTION 7: DEPLOYMENT
+% ============================================================================
+\section{Deployment: Inference Pipeline, Live Demo, and Optimization Bonus}
+The final saved model (\texttt{pneumonia\_final\_model.keras}, 111.74 MB; single-image T4 latency \textbf{27.44 ms}) and \texttt{model\_metadata.json} are served via \texttt{src/inference.py} and CLI entry point \texttt{src/predict.py}, reusing \texttt{src/preprocessing.py} verbatim. On top of this pipeline, our five-page responsive \textbf{FastAPI Medical AI Web Dashboard} (\texttt{app/server.py}, \texttt{app/static/}) delivers unseen image upload, invalid-file protection, live model switching across Custom CNN / VGG16 / TFLite, operating-point switching (0.50 vs.\ 0.12), probability charts, interactive Grad-CAM overlays, downloadable HTML/JSON reports, and built-in real Failure Case inspection (\texttt{NORMAL2-IM-0256-0001.jpeg}).
+
+\textbf{Bonus Engineering Additions:} (1) \textbf{TFLite Quantization} (Table~\ref{tab:tflite}) shrinks disk footprint by \textbf{74.6\% (FP16: 28.34 MB)} and \textbf{87.3\% (Dynamic Int8: 14.24 MB)} with zero AUC degradation (enabling lightweight GitHub and cloud deployment under 100 MB, trading GPU 27.4 ms latency for CPU 368--418 ms latency); (2) \textbf{GitHub Actions CI} (\texttt{.github/workflows/ci.yml}) runs 12 \texttt{pytest} unit tests covering leakage, \texttt{mixed\_float16} augmentation, hand parameter parity, \texttt{GradientTape}, and inference parity.
+
+\begin{table}[t]
+\centering
+\caption{Bonus: TFLite Quantization Benchmark on Held-Out Test Set (thr=0.12)}
+\label{tab:tflite}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Format} & \textbf{Size (MB)} & \textbf{Reduction} & \textbf{Latency (ms)} & \textbf{Mac-F1 / AUC} \\
+\midrule
+Keras FP32 (GPU) & 111.74 & --- & 27.44 & 0.8302 / 0.9812 \\
+TFLite FP16 (CPU) & 28.34 & -74.64\% & 368.00 & 0.8302 / 0.9812 \\
+TFLite Int8 (CPU) & \textbf{14.24} & \textbf{-87.26\%} & 418.30 & \textbf{0.8361 / 0.9814} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 8: LIMITATIONS, ETHICAL CONSIDERATIONS, AND FUTURE WORK
+% ============================================================================
+\section{Limitations, Ethical Considerations, and Future Work}
+\begin{itemize}
+\item \textbf{Pediatric Single-Center Bias:} Training data cover only 1--5 year-old pediatric patients from one hospital in Guangzhou; performance on adult chests or external scanners is unvalidated.
+\item \textbf{Pre-existing Benchmark Overlap \& Shift:} Our audit revealed 170 patient IDs overlapping Kermany's official train/test split alongside acquisition shift in \texttt{NORMAL2-IM-*} test scans.
+\item \textbf{Clinical Safety Disclaimer:} This system is strictly an academic course project and is \textbf{not} a clinically validated medical diagnostic device.
+\item \textbf{AI Coding Assistant Disclosure:} AI coding assistants assisted in scaffolding modular code, unit tests, and LaTeX formatting; all experimental execution on Colab T4, architectural verification, error analysis, and technical review were performed and verified by the four team members.
+\item \textbf{Future Work:} External validation on multi-center adult cohorts (e.g., RSNA Pneumonia), 3-class Normal/Bacterial/Viral classification, temperature-scaling calibration to stabilize threshold transfer under domain shift, and lung-mask cropping to suppress border shortcuts.
+\end{itemize}
+
+% ============================================================================
+% SECTION 9: TEAM CONTRIBUTIONS
+% ============================================================================
+\section{Team Contributions}
+Following AIE231 rules for a four-student engineering team, every member authored modular code, peer-reviewed pull requests, and executed logged neural network experiments in \texttt{experiments/experiment\_log.csv} (Table~\ref{tab:contrib}).
+
+\begin{table}[t]
+\centering
+\caption{Four-Member Team Contribution Matrix}
+\label{tab:contrib}
+\begin{tabular}{@{}p{2.2cm}p{1.8cm}p{3.9cm}@{}}
+\toprule
+\textbf{Student (ID)} & \textbf{Task \& Role} & \textbf{Owned Files \& Logged NN Experiments} \\
+\midrule
+Nada Hesham Hassan (24100651) & Task 1: Tech Lead \& Data Eng. & \texttt{configs/}, \texttt{data.py}, \texttt{eda.py}, \texttt{preprocessing.py}, \texttt{augmentation.py}; Ablations \#2 \& \#3. \\
+Ali Mohamed Ali (24100583) & Task 2: Baselines \& Architect & \texttt{baselines.py}, \texttt{models.py}, \texttt{gradient\_tape\_demo.py}, hand params; MLP, Models A/B/C, Ablations \#1 \& \#4, GradientTape. \\
+Mohamed Tarek Ahmed (22100190) & Task 3: Experiments \& Stability & \texttt{train.py}, \texttt{experiment\_runner.py}, CSV logs; Optimizer \& Tuning sweeps, Final Seeds 42 \& 123. \\
+Aya Nasser Mohamed (24100509) & Task 4: Eval \& Deployment & \texttt{evaluate.py}, \texttt{error\_analysis.py}, \texttt{inference.py}, FastAPI Web App, CI; Seed 2026, Test Eval, Grad-CAM \& TFLite. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 10: REFERENCES
+% ============================================================================
+\begin{thebibliography}{9}
+
+\bibitem{kermany2018}
+D. S. Kermany, M. Goldbaum, W. Cai, et al., ``Identifying medical diagnoses and treatable diseases by image-based deep learning,'' \emph{Cell}, vol. 172, no. 5, pp. 1122--1131.e9, 2018. doi: 10.1016/j.cell.2018.02.010.
+
+\bibitem{simonyan2015}
+K. Simonyan and A. Zisserman, ``Very deep convolutional networks for large-scale image recognition,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2015.
+
+\bibitem{he2015}
+K. He, X. Zhang, S. Ren, and J. Sun, ``Delving deep into rectifiers: Surpassing human-level performance on ImageNet classification,'' in \emph{Proc. IEEE ICCV}, 2015, pp. 1026--1034.
+
+\bibitem{ioffe2015}
+S. Ioffe and C. Szegedy, ``Batch normalization: Accelerating deep network training by reducing internal covariate shift,'' in \emph{Proc. ICML}, 2015, pp. 448--456.
+
+\bibitem{srivastava2014}
+N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, and R. Salakhutdinov, ``Dropout: A simple way to prevent neural networks from overfitting,'' \emph{J. Mach. Learn. Res.}, vol. 15, pp. 1929--1958, 2014.
+
+\bibitem{kingma2015}
+D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2015.
+
+\bibitem{selvaraju2017}
+R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and D. Batra, ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' in \emph{Proc. IEEE ICCV}, 2017, pp. 618--626.
+
+\end{thebibliography}
+
+% ============================================================================
+% APPENDIX (Excluded from 8-10 page limit per AIE231 Spec Section 6.2)
+% ============================================================================
+\appendices
+\section{Layer-by-Layer Hand Parameter Counts and Archived Artifacts}
+Complete layer-by-layer hand parameter verification tables (\texttt{experiments/reports/*\_hand\_params.csv}), all 27 logged training runs (\texttt{experiments/experiment\_log.csv}), tuning and ablation CSVs, individual learning curves (\texttt{report/figures/*\_curves.png}), and the 20-sample error CSV (\texttt{experiments/reports/error\_analysis\_20\_samples.csv}) are archived in the repository for full reproducibility.
+
+\end{document}

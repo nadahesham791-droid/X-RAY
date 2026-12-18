@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIU X-RAY | AI-Based Pneumonia Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Navy Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand" data-nav="home" role="button" tabindex="0">
+            <div class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M32 10V38" stroke="#93C5FD" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M32 22C26.5 22 22 25.5 18.8 31C14.5 38 13.5 46 16 50.5C18.5 54 24 52.5 27.5 48.5C29.5 46.2 30.2 42.5 30.2 38" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(147,197,253,0.18)"/>
+                <path d="M32 22C37.5 22 42 25.5 45.2 31C49.5 38 50.5 46 48 50.5C45.5 54 40 52.5 36.5 48.5C34.5 46.2 33.8 42.5 33.8 38" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(147,197,253,0.18)"/>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-name">AIU X-RAY</div>
+              <div class="brand-sub">AIE231 Neural Networks</div>
+            </div>
+          </div>
+          <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation">&times;</button>
+        </div>
+
+        <nav class="nav-list" aria-label="Primary Navigation">
+          <button class="nav-item active" data-nav="home">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" data-nav="test">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Test X-Ray</span>
+          </button>
+          <button class="nav-item" data-nav="results">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg>
+            <span>Analysis Results</span>
+          </button>
+          <button class="nav-item" data-nav="about">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><circle cx="12" cy="8" r="0.8" fill="currentColor"/></svg>
+            <span>About Project</span>
+          </button>
+          <button class="nav-item" data-nav="performance">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><rect x="6" y="11" width="3" height="8" rx="1"/><rect x="11" y="7" width="3" height="12" rx="1"/><rect x="16" y="4" width="3" height="15" rx="1"/></svg>
+            <span>Model Performance</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <svg class="ecg-line" viewBox="0 0 160 32" fill="none">
+          <path d="M2 16H48L57 16L64 5L72 28L80 11L86 16H158" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="sidebar-tagline">Smart AI. Healthier Tomorrow.</div>
+        <div class="sidebar-meta">Alamein International University<br/>Educational Research Prototype</div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <!-- Sleek Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <div class="topbar-title">AI-Based Pneumonia Detection</div>
+            <div class="topbar-sub">Pediatric Chest Radiograph Analysis Dashboard &bull; Smart AI. Healthier Tomorrow.</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-dot"></span>
+          <span class="topbar-badge" id="topbarModelCount">Loading models...</span>
+          <button class="topbar-cta" data-nav="test">Test X-Ray &rsaquo;</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ==================== PAGE 01: HOME ==================== -->
+        <section class="page active" id="page-home">
+          <div class="hero-panel">
+            <div class="hero-content">
+              <div class="hero-eyebrow">AIE231 &bull; Neural Networks Course Project</div>
+              <h1 class="hero-heading">AI-Based<br/><span class="accent">Pneumonia</span> Detection</h1>
+              <p class="hero-copy">
+                Leveraging deep learning (Custom CNN &amp; Fine-Tuned VGG16) to screen pediatric chest X-ray
+                images with verified <strong>92.63% test accuracy</strong>, <strong>0.9812 ROC-AUC</strong>, and
+                <strong>Grad-CAM visual explainability</strong>.
+              </p>
+              <div class="hero-actions">
+                <button class="btn-primary-lg" data-nav="test">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Start Detection &rsaquo;</span>
+                </button>
+                <button class="btn-secondary-lg" data-nav="performance">View Model Performance</button>
+                <button class="btn-ghost-lg" data-nav="about">About Project</button>
+              </div>
+            </div>
+
+            <div class="hero-pillars">
+              <div class="pillar">
+                <div class="pillar-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">92.63% Test Accuracy</div>
+                  <div class="pillar-sub">0.9812 ROC-AUC &bull; 0.9189 Macro-F1</div>
+                </div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Fast Analysis (&lt; 1s)</div>
+                  <div class="pillar-sub">27.4 ms T4 GPU &bull; 14.2 MB TFLite Int8</div>
+                </div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-ico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Explainable &amp; Leak-Free</div>
+                  <div class="pillar-sub">Grad-CAM Heatmaps &bull; 0 Patient Overlap</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sample Results Strip (Mirroring Mockup Bottom-Right Panel) -->
+          <div class="card">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">Verified Held-Out Test Sample Results</h2>
+                <p class="card-sub">Click any unseen pediatric radiograph below to run live AI analysis &amp; Grad-CAM inspection — including a documented failure case.</p>
+              </div>
+              <button class="btn-outline-sm" data-nav="test">Open Detection Workbench &rsaquo;</button>
+            </div>
+            <div class="sample-grid" id="homeSampleGrid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 02: TEST & DETECTION ==================== -->
+        <section class="page" id="page-test">
+          <div class="page-head">
+            <div class="page-head-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </div>
+            <div>
+              <h1 class="page-title">Test Your X-Ray</h1>
+              <p class="page-subtitle">Upload a chest X-ray image or select a held-out test sample, configure model &amp; threshold, and export an analysis report.</p>
+            </div>
+          </div>
+
+          <div class="test-grid">
+            <!-- Left Column: Part 1 (Upload) + Part 2 (Model Configuration) -->
+            <div class="test-left">
+              <div class="card">
+                <div class="step-label">01 &bull; Upload X-Ray or Pick Held-Out Sample</div>
+                <div class="dropzone" id="dropzone">
+                  <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp" hidden />
+                  <div class="dropzone-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="#1565C0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 34h21a9 9 0 0 0 1.5-17.8A13 13 0 0 0 11.4 18 8 8 0 0 0 14 34Z"/>
+                      <path d="M24 28V18"/>
+                      <path d="M19.5 22.5L24 18l4.5 4.5"/>
+                    </svg>
+                  </div>
+                  <div class="dropzone-title">Drag &amp; Drop Your Image</div>
+                  <div class="dropzone-or">or</div>
+                  <button type="button" class="btn-primary-sm" id="browseBtn">Browse Files</button>
+                  <div class="dropzone-hint">Supported formats: JPG, JPEG, PNG, BMP</div>
+                  <div class="dropzone-selected hidden" id="selectedFileBadge"></div>
+                </div>
+
+                <div class="quick-samples-wrap">
+                  <div class="quick-label">Quick Unseen Held-Out Test &amp; Failure Case Demos:</div>
+                  <div class="quick-chips" id="quickSampleChips"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="step-label">02 &bull; Model Configuration</div>
+                <div class="form-group">
+                  <label for="modelSelect">Select Trained Architecture</label>
+                  <select id="modelSelect" class="select-input"></select>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>Operating Point Preset</label>
+                    <div class="seg-toggle" id="thresholdPresets">
+                      <button type="button" class="seg-btn active" data-thr="0.50">Balanced (0.50)</button>
+                      <button type="button" class="seg-btn" data-thr="0.12">High-Recall (0.12)</button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="thresholdSlider">Custom Threshold: <strong id="thresholdVal">0.50</strong></label>
+                    <input type="range" id="thresholdSlider" min="0.05" max="0.95" step="0.01" value="0.50" class="range-input" />
+                  </div>
+                </div>
+
+                <div class="config-footer-row">
+                  <label class="checkbox-wrap">
+                    <input type="checkbox" id="gradcamToggle" checked />
+                    <span>Compute Grad-CAM Attention Heatmap</span>
+                  </label>
+                  <button type="button" class="btn-primary-md" id="runAnalysisBtn">Run AI Analysis</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Part 3 (Prediction Result Card) -->
+            <div class="card pred-card">
+              <div class="pred-card-head">
+                <div class="pred-head-left">
+                  <span class="check-circle">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="pred-card-title">Prediction Result</span>
+                </div>
+                <div class="seg-toggle compact" id="imgViewToggle">
+                  <button type="button" class="seg-btn" data-view="original">Original</button>
+                  <button type="button" class="seg-btn active" data-view="gradcam">Grad-CAM</button>
+                </div>
+              </div>
+
+              <div class="pred-empty" id="predEmpty">
+                <p>Upload a chest X-ray or click one of the unseen test samples to run live inference.</p>
+              </div>
+
+              <div class="pred-loading hidden" id="predLoading">
+                <div class="spinner"></div>
+                <p>Running TensorFlow neural inference &amp; Grad-CAM...</p>
+              </div>
+
+              <div class="pred-error hidden" id="predError"></div>
+
+              <div class="pred-body hidden" id="predBody">
+                <div class="pred-main-row">
+                  <div class="pred-img-frame">
+                    <img id="predImage" alt="Analyzed Chest X-Ray" />
+                  </div>
+                  <div class="pred-summary">
+                    <div id="predBadge" class="result-pill">PNEUMONIA</div>
+                    <div class="pred-score" id="predScore">--%</div>
+                    <div class="pred-score-label">Model Output Score*</div>
+                    <div class="pred-score-footnote">*Uncalibrated network activation &mdash; not a confirmed clinical probability.</div>
+                  </div>
+                </div>
+
+                <!-- Dual Score Bars -->
+                <div class="prob-bars">
+                  <div class="prob-row">
+                    <div class="prob-meta"><span>NORMAL (Class 0)</span><strong id="probNormVal">0.0%</strong></div>
+                    <div class="prob-track"><div class="prob-fill normal" id="probNormBar"></div></div>
+                  </div>
+                  <div class="prob-row">
+                    <div class="prob-meta"><span>PNEUMONIA (Class 1)</span><strong id="probPneuVal">0.0%</strong></div>
+                    <div class="prob-track">
+                      <div class="prob-fill pneu" id="probPneuBar"></div>
+                      <div class="prob-thr-marker" id="probThrMarker" title="Decision Threshold"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="insight-box" id="predInsightBox"></div>
+                <div class="failure-box hidden" id="predFailureBox"></div>
+
+                <div class="pred-actions">
+                  <button type="button" class="btn-primary-sm" id="downloadHtmlBtn">Download Report (HTML)</button>
+                  <button type="button" class="btn-outline-sm" id="downloadJsonBtn">Export JSON</button>
+                  <button type="button" class="btn-ghost-sm" data-nav="results">Detailed Results &rsaquo;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Bottom Model Information Strip (Mirroring Mockup Bottom Strip) -->
+          <div class="model-strip" id="testModelStrip"></div>
+        </section>
+
+        <!-- ==================== PAGE 03: ANALYSIS RESULTS ==================== -->
+        <section class="page" id="page-results">
+          <div class="page-head">
+            <div class="page-head-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg>
+            </div>
+            <div>
+              <h1 class="page-title">Analysis Results</h1>
+              <p class="page-subtitle">Comprehensive single-scan diagnostic breakdown, Grad-CAM localization, preprocessing trace &amp; downloadable clinical demo report.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid-4" id="resultsKpiGrid"></div>
+
+          <div class="results-visual-grid">
+            <div class="card">
+              <h3 class="card-title-sm">Original Chest Radiograph</h3>
+              <div class="visual-box"><img id="resOrigImg" alt="Original X-Ray" class="zoomable" /></div>
+              <div class="visual-caption" id="resOrigCaption"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title-sm">Grad-CAM Attention Heatmap</h3>
+              <div class="visual-box" id="resGradcamBox"><img id="resGradcamImg" alt="Grad-CAM Overlay" class="zoomable" /></div>
+              <div class="visual-caption" id="resGradcamCaption"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title-sm">Pipeline Trace &amp; Decision Audit</h3>
+              <div id="resTraceContent" class="trace-list"></div>
+              <div class="pred-actions" style="margin-top:16px;">
+                <button type="button" class="btn-primary-sm" id="resDownloadHtmlBtn">Download Report (HTML)</button>
+                <button type="button" class="btn-outline-sm" data-nav="test">Analyze Another Scan</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 04: ABOUT PROJECT ==================== -->
+        <section class="page" id="page-about">
+          <!-- About Hero Card (Mirroring Bottom-Left Mockup Panel!) -->
+          <div class="about-hero">
+            <div class="about-hero-left">
+              <div class="about-head-row">
+                <span class="info-circle">i</span>
+                <h1 class="about-title">About Our Project</h1>
+              </div>
+              <p class="about-lead">
+                This AIE231 Neural Networks engineering project builds a reproducible, leak-free
+                <strong>Binary Classification</strong> pipeline (<code>NORMAL</code> vs. <code>PNEUMONIA</code>)
+                comparing a <strong>4-Block Custom CNN</strong> against <strong>VGG16 Transfer Learning &amp; Fine-Tuning</strong>
+                on the Kermany et al. (2018) pediatric chest radiograph dataset.
+              </p>
+
+              <div class="about-mini-cards">
+                <div class="mini-card">
+                  <div class="mini-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+                  </div>
+                  <div class="mini-title">Deep Learning Powered</div>
+                  <div class="mini-desc">Custom CNN (423K) &amp; VGG16 Fine-Tuned (block5)</div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+                  </div>
+                  <div class="mini-title">Verified Performance</div>
+                  <div class="mini-desc">92.63% Test Acc &bull; 0.9812 ROC-AUC &bull; 0.9189 Macro-F1</div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                  </div>
+                  <div class="mini-title">Fast &amp; Edge-Ready</div>
+                  <div class="mini-desc">27.4 ms GPU &bull; 14.2 MB TFLite Int8 (-87.3%)</div>
+                </div>
+              </div>
+
+              <div class="goal-strip">
+                <strong>Our Goal:</strong> Deliver a transparent, scientifically audited decision-support prototype
+                prioritizing <em>zero data leakage</em>, honest failure analysis, and high sensitivity against missed pediatric pneumonia.
+              </div>
+            </div>
+            <div class="about-hero-art">
+              <img src="/static/assets/about_lungs.jpg" alt="AI Medical Lungs Illustration" />
+            </div>
+          </div>
+
+          <!-- Clean Segmented Tabs for Deep Project Showcase -->
+          <div class="card">
+            <div class="tabs-bar" data-tabgroup="aboutTabs">
+              <button class="tab-btn active" data-tab="about-dataset">Dataset &amp; Leak-Free Split</button>
+              <button class="tab-btn" data-tab="about-prep">Preprocessing &amp; Augmentation</button>
+              <button class="tab-btn" data-tab="about-eda">EDA Samples &amp; GradientTape</button>
+              <button class="tab-btn" data-tab="about-team">Tech Stack, Team &amp; Ethics</button>
+            </div>
+
+            <div class="tab-pane active" id="about-dataset">
+              <div class="kpi-grid-4" id="aboutSplitKpis"></div>
+              <div class="two-col-figs" style="margin-top:16px;">
+                <figure class="fig-card"><img src="/figures/eda_01_class_distribution.png" class="zoomable" alt="Split distribution"/><figcaption>Original 16-image Kaggle validation split replaced with patient-grouped 85/15 split (0 train–val patient overlap).</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/eda_06_class_imbalance.png" class="zoomable" alt="Class imbalance"/><figcaption>2.70:1 class imbalance (NORMAL is the minority class!), balanced weights (w0=1.92, w1=0.68), and bacterial/viral subtypes.</figcaption></figure>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="about-prep">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Architecture</th><th>Input Shape</th><th>Exact Preprocessing (src/preprocessing.py)</th><th>Training-Only Augmentation</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Baseline 2: 1-Layer MLP</strong></td><td>64 &times; 64 &times; 3</td><td>RGB &divide; 255.0 &rarr; [0.0, 1.0]</td><td>None (clean reference baseline)</td></tr>
+                    <tr><td><strong>Model A: Custom CNN</strong></td><td>224 &times; 224 &times; 3</td><td>RGB &divide; 255.0 &rarr; [0.0, 1.0]</td><td>Rotation &plusmn;10.8&deg;, Zoom &plusmn;10%, Shift &plusmn;5%, Mild Exposure</td></tr>
+                    <tr><td><strong>Model B: VGG16 Frozen</strong></td><td>224 &times; 224 &times; 3</td><td><code>vgg16.preprocess_input</code> (RGB&rarr;BGR + ImageNet mean, once)</td><td>Same clinical transforms (No vertical/default horizontal flips)</td></tr>
+                    <tr><td><strong>Model C: VGG16 Fine-Tuned</strong></td><td>224 &times; 224 &times; 3</td><td><code>vgg16.preprocess_input</code> (RGB&rarr;BGR + ImageNet mean, once)</td><td>Same clinical transforms + Low LR (3e-5) + EarlyStopping</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="two-col-figs" style="margin-top:16px;">
+                <figure class="fig-card"><img src="/figures/eda_04_image_dimensions.png" class="zoomable" alt="Image dimensions"/><figcaption>Wide native resolutions (width 384–2,916 px, height 127–2,713 px) standardized via TensorFlow bilinear resizing.</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/eda_05_pixel_intensity.png" class="zoomable" alt="Intensity distribution"/><figcaption>Mixed 1-channel Grayscale (5,571) &amp; 3-channel RGB (283) files decoded uniformly to 3-channel RGB.</figcaption></figure>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="about-eda">
+              <div class="two-col-figs">
+                <figure class="fig-card"><img src="/figures/eda_02_sample_normal.png" class="zoomable" alt="Normal samples"/><figcaption>Representative NORMAL pediatric radiographs showing native framing &amp; side markers.</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/eda_03_sample_pneumonia.png" class="zoomable" alt="Pneumonia samples"/><figcaption>Representative PNEUMONIA radiographs (bacterial focal consolidation &amp; viral diffuse patterns).</figcaption></figure>
+              </div>
+              <div class="gt-row" style="margin-top:16px;">
+                <figure class="fig-card"><img src="/figures/gradient_tape_loss.png" class="zoomable" alt="GradientTape loss"/><figcaption>Phase 8 Executed Manual <code>tf.GradientTape</code> Verification (Model A, real 16-scan batch).</figcaption></figure>
+                <div class="card subtle-card" id="aboutGradientTapeBox"></div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="about-team">
+              <div class="tech-pills">
+                <span>TensorFlow / Keras</span><span>FastAPI &amp; Uvicorn</span><span>NumPy &amp; pandas</span><span>scikit-learn</span><span>OpenCV &amp; Pillow</span><span>Grad-CAM XAI</span><span>TFLite Quantization</span><span>pytest (12/12) + GitHub Actions CI</span>
+              </div>
+              <div class="table-wrap" style="margin-top:14px;">
+                <table class="data-table" id="contribTable"></table>
+              </div>
+              <div class="insight-box" style="margin-top:14px;">
+                <strong>AI Coding Assistant Disclosure &amp; Dataset Scope:</strong> AI assistants helped scaffold modular code, unit tests, and formatting. All 27 Colab T4 experiments, dataset audits, Grad-CAM error checks, and technical reviews were executed and verified by our 4 team members on the Kermany et al. (2018) pediatric chest X-ray dataset (ages 1&ndash;5).
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 05: MODEL PERFORMANCE ==================== -->
+        <section class="page" id="page-performance">
+          <div class="page-head">
+            <div class="page-head-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><rect x="6" y="11" width="3" height="8" rx="1"/><rect x="11" y="7" width="3" height="12" rx="1"/><rect x="16" y="4" width="3" height="15" rx="1"/></svg>
+            </div>
+            <div>
+              <h1 class="page-title">Model Performance &amp; Analysis Dashboard</h1>
+              <p class="page-subtitle">Verified experimental metrics loaded directly from Google Colab T4 artifacts (27 runs — 100% strictly under 30 minutes).</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi-card"><div class="kpi-lbl">Test Accuracy (Model C)</div><div class="kpi-val">92.63%</div><div class="kpi-sub">Balanced Threshold 0.50 &bull; 624 Untouched Scans</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Macro-F1 (Primary)</div><div class="kpi-val">0.9189</div><div class="kpi-sub">Specificity: 83.33% &bull; Precision: 90.76%</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Pneumonia Recall</div><div class="kpi-val">98.21%</div><div class="kpi-sub">Only 7 FN (99.49% / 2 FN at val thr 0.12)</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Test ROC-AUC</div><div class="kpi-val">0.9812</div><div class="kpi-sub">3-Seed Mean &plusmn; Std: 0.9810 &plusmn; 0.0005</div></div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="tabs-bar" data-tabgroup="perfTabs">
+              <button class="tab-btn active" data-tab="perf-overview">Model Comparison &amp; Params</button>
+              <button class="tab-btn" data-tab="perf-cm">Confusion Matrix &amp; ROC</button>
+              <button class="tab-btn" data-tab="perf-tuning">Tuning &amp; 4 Ablations</button>
+              <button class="tab-btn" data-tab="perf-seeds">3-Seed Stability &amp; Curves</button>
+              <button class="tab-btn" data-tab="perf-errors">20-Scan Error Analysis &amp; TFLite</button>
+            </div>
+
+            <div class="tab-pane active" id="perf-overview">
+              <div class="table-wrap"><table class="data-table" id="testCompTable"></table></div>
+              <div class="chart-card" id="modelComparisonChart"></div>
+              <h3 class="sub-heading">Exact Hand-Calculated Parameter Budgets (Verified diff = 0 vs. <code>model.summary()</code>)</h3>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Model</th><th>Input</th><th>Trainable</th><th>Non-Trainable</th><th>Total Params</th><th>Engineering Note</th></tr></thead>
+                  <tbody>
+                    <tr><td>Baseline 2: 1-Layer MLP</td><td>64&times;64&times;3</td><td>1,573,121</td><td>0</td><td>1,573,121</td><td>3.7&times; more params than Model A without spatial sharing</td></tr>
+                    <tr><td>Model A: Custom 4-Block CNN</td><td>224&times;224&times;3</td><td>422,401</td><td>960 (BN)</td><td>423,361</td><td>3&times;3 kernels + BatchNorm (4C) + GAP</td></tr>
+                    <tr><td>Model B: VGG16 Frozen</td><td>224&times;224&times;3</td><td>131,585</td><td>14,714,688</td><td>14,846,273</td><td>GAP reduces Flatten head 25,088 &rarr; 512 (~49&times; smaller)</td></tr>
+                    <tr class="row-hl"><td><strong>Model C: VGG16 Fine-Tuned</strong></td><td>224&times;224&times;3</td><td><strong>7,211,009</strong></td><td>7,635,264</td><td><strong>14,846,273</strong></td><td>Only block5 unfrozen at LR=3e-5; best overall</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="perf-cm">
+              <div class="two-col-figs">
+                <figure class="fig-card"><img src="/figures/test_confusion_matrix_thr05.png" class="zoomable" alt="Confusion matrix 0.50"/><figcaption>Model C Held-Out Test Confusion Matrix (Threshold 0.50): 92.63% Acc, 98.21% Recall (7 FN), 83.33% Specificity (39 FP).</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/test_roc_pr_curves.png" class="zoomable" alt="ROC PR Curves"/><figcaption>Held-Out Test ROC &amp; Precision-Recall curves across baselines and all 3 neural architectures (Model C AUC = 0.9812).</figcaption></figure>
+              </div>
+              <div style="max-width:460px;margin:16px auto 0;">
+                <figure class="fig-card"><img src="/figures/test_confusion_matrix_opt.png" class="zoomable" alt="Confusion matrix 0.12"/><figcaption>High-Sensitivity Val-Tuned Threshold (0.12): 99.49% Pneumonia Recall (only 2 FN) vs 88 FP.</figcaption></figure>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="perf-tuning">
+              <h3 class="sub-heading">Controlled Optimizer &amp; One-Factor Hyperparameter Tuning (Validation Set)</h3>
+              <div class="table-wrap"><table class="data-table" id="tuningTable"></table></div>
+              <div class="two-col-figs" style="margin-top:14px;">
+                <figure class="fig-card"><img src="/figures/tuning_optimizer.png" class="zoomable" alt="Optimizer tuning"/><figcaption>Adam (0.8637) decisively beats SGD+Momentum (0.8216) and SGD (0.5845).</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/tuning_learning_rate.png" class="zoomable" alt="LR tuning"/><figcaption>Learning Rate sweep on scratch CNN (LR=5e-3 reaches 0.9085 Macro-F1).</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/tuning_batch_size.png" class="zoomable" alt="BS tuning"/><figcaption>Batch Size sweep (BS=16 reaches 0.9110 Macro-F1 vs BS=64 sharp-minima drop).</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/tuning_architecture_filters.png" class="zoomable" alt="Arch tuning"/><figcaption>Architecture width sweep (BaseFilters=16 reaches 0.9174 Macro-F1; 64 reaches 0.9820 AUC).</figcaption></figure>
+              </div>
+
+              <h3 class="sub-heading" style="margin-top:22px;">Four Mandatory Controlled Ablation Studies</h3>
+              <div class="table-wrap"><table class="data-table" id="ablationTable"></table></div>
+              <div class="two-col-figs" style="margin-top:14px;">
+                <figure class="fig-card"><img src="/figures/ablation_1_dropout.png" class="zoomable" alt="Ablation 1"/><figcaption>Ablation #1: Dropout ON vs OFF (BN+GAP+Aug already strongly regularize Model A).</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/ablation_2_augmentation.png" class="zoomable" alt="Ablation 2"/><figcaption>Ablation #2: Medical Augmentation boosts ROC-AUC (0.9738) &amp; NORMAL Specificity (97.45%).</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/ablation_3_class_weights.png" class="zoomable" alt="Ablation 3"/><figcaption>Ablation #3: Class Weights jump minority NORMAL Specificity +10.72 pp (80.61% &rarr; 91.33%).</figcaption></figure>
+                <figure class="fig-card"><img src="/figures/ablation_4_vgg16_finetune.png" class="zoomable" alt="Ablation 4"/><figcaption>Ablation #4: Unfreezing VGG16 block5 lifts Macro-F1 (0.9335 &rarr; 0.9558) &amp; AUC (0.9975).</figcaption></figure>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="perf-seeds">
+              <div class="kpi-grid-4" id="seedSummaryKpis"></div>
+              <figure class="fig-card" style="margin-top:16px;"><img src="/figures/final_vgg16_finetuned_seed42_seed42_curves.png" class="zoomable" alt="Learning curves"/><figcaption>Selected Model C (VGG16 Fine-Tuned, Seed 42) training &amp; validation loss/accuracy curves with EarlyStopping.</figcaption></figure>
+              <div class="table-wrap" style="margin-top:14px;"><table class="data-table" id="seedsTable"></table></div>
+            </div>
+
+            <div class="tab-pane" id="perf-errors">
+              <div class="insight-box" id="errorSummaryCallout" style="margin-bottom:14px;"></div>
+              <figure class="fig-card"><img src="/figures/error_analysis_20_gradcam_grid.png" class="zoomable" alt="20 sample Grad-CAM error grid"/><figcaption>Top 20 Misclassified Held-Out Test Radiographs with Grad-CAM Overlays (click image to zoom full-screen).</figcaption></figure>
+              <h3 class="sub-heading" style="margin-top:18px;">Bonus: TFLite Quantization Size &amp; Speed Benchmark</h3>
+              <div class="table-wrap"><table class="data-table" id="tfliteTable"></table></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close zoom">&times;</button>
+    <img id="lightboxImg" alt="Zoomed Chart" />
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

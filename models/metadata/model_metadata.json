@@ -1,0 +1,264 @@
+{
+  "model_name": "vgg16_finetuned",
+  "selected_seed": 42,
+  "all_seeds": [
+    42,
+    123,
+    2026
+  ],
+  "preprocessing_mode": "vgg16",
+  "image_size": [
+    224,
+    224
+  ],
+  "class_names": [
+    "NORMAL",
+    "PNEUMONIA"
+  ],
+  "positive_class": "PNEUMONIA",
+  "optimal_threshold": 0.12,
+  "default_threshold": 0.5,
+  "total_params": 14846273,
+  "trainable_params": 7211009,
+  "final_model_path": "models/final/pneumonia_final_model.keras",
+  "three_seed_val_summary": {
+    "val_accuracy": {
+      "mean": 0.96825,
+      "std": 0.00414
+    },
+    "val_precision": {
+      "mean": 0.99761,
+      "std": 0.00103
+    },
+    "val_pneumonia_recall": {
+      "mean": 0.95984,
+      "std": 0.00497
+    },
+    "val_specificity": {
+      "mean": 0.9932,
+      "std": 0.00294
+    },
+    "val_f1": {
+      "mean": 0.97836,
+      "std": 0.00287
+    },
+    "val_macro_f1": {
+      "mean": 0.95941,
+      "std": 0.00515
+    },
+    "val_roc_auc": {
+      "mean": 0.99829,
+      "std": 0.00024
+    },
+    "val_opt_macro_f1": {
+      "mean": 0.97696,
+      "std": 0.00255
+    },
+    "training_time_sec": {
+      "mean": 486.64667,
+      "std": 86.62079
+    }
+  },
+  "three_seed_runs": [
+    {
+      "run_id": "final_vgg16_finetuned_seed42",
+      "date": "2026-12-17 14:48 UTC",
+      "author": "Mohamed Tarek Ahmed (22100190)",
+      "model": "vgg16_finetuned",
+      "preprocessing": "vgg16",
+      "optimizer": "adam",
+      "learning_rate": 3e-05,
+      "batch_size": 32,
+      "dropout_enabled": true,
+      "dropout_rate": 0.4,
+      "augmentation_enabled": true,
+      "class_weights_enabled": true,
+      "base_filters": "N/A",
+      "random_seed": 42,
+      "epochs_trained": 14,
+      "training_time_sec": 582.38,
+      "under_30_min": true,
+      "total_params": 14846273,
+      "trainable_params": 7211009,
+      "train_loss": 0.03287,
+      "train_accuracy": 0.98848,
+      "val_loss": 0.08465,
+      "val_accuracy": 0.96654,
+      "val_precision": 0.9982,
+      "val_pneumonia_recall": 0.95697,
+      "val_specificity": 0.9949,
+      "val_f1": 0.97715,
+      "val_macro_f1": 0.95733,
+      "val_roc_auc": 0.99852,
+      "val_opt_threshold": 0.12,
+      "val_opt_macro_f1": 0.97973,
+      "val_opt_pneumonia_recall": 0.98451,
+      "val_opt_specificity": 0.98469,
+      "hyperparameters_json": "{\"model_type\": \"vgg16_finetuned\", \"preprocessing\": \"vgg16\", \"optimizer\": \"adam\", \"learning_rate\": 3e-05, \"momentum\": 0.9, \"batch_size\": 32, \"base_filters\": null, \"dense_units\": 256, \"use_dropout\": true, \"dropout_rate\": 0.4, \"augmentation_enabled\": true, \"class_weights_enabled\": true, \"class_weights\": {\"0\": 1.92311, \"1\": 0.675672}, \"precision_policy\": \"mixed_float16\"}",
+      "checkpoint_path": "models/checkpoints/final_vgg16_finetuned_seed42_best.keras"
+    },
+    {
+      "run_id": "final_vgg16_finetuned_seed123",
+      "date": "2026-12-17 15:03 UTC",
+      "author": "Mohamed Tarek Ahmed (22100190)",
+      "model": "vgg16_finetuned",
+      "preprocessing": "vgg16",
+      "optimizer": "adam",
+      "learning_rate": 3e-05,
+      "batch_size": 32,
+      "dropout_enabled": true,
+      "dropout_rate": 0.4,
+      "augmentation_enabled": true,
+      "class_weights_enabled": true,
+      "base_filters": "N/A",
+      "random_seed": 123,
+      "epochs_trained": 10,
+      "training_time_sec": 413.69,
+      "under_30_min": true,
+      "total_params": 14846273,
+      "trainable_params": 7211009,
+      "train_loss": 0.0489,
+      "train_accuracy": 0.98215,
+      "val_loss": 0.09477,
+      "val_accuracy": 0.96525,
+      "val_precision": 0.99642,
+      "val_pneumonia_recall": 0.95697,
+      "val_specificity": 0.9898,
+      "val_f1": 0.97629,
+      "val_macro_f1": 0.95562,
+      "val_roc_auc": 0.99805,
+      "val_opt_threshold": 0.1,
+      "val_opt_macro_f1": 0.97643,
+      "val_opt_pneumonia_recall": 0.98107,
+      "val_opt_specificity": 0.98469,
+      "hyperparameters_json": "{\"model_type\": \"vgg16_finetuned\", \"preprocessing\": \"vgg16\", \"optimizer\": \"adam\", \"learning_rate\": 3e-05, \"momentum\": 0.9, \"batch_size\": 32, \"base_filters\": null, \"dense_units\": 256, \"use_dropout\": true, \"dropout_rate\": 0.4, \"augmentation_enabled\": true, \"class_weights_enabled\": true, \"class_weights\": {\"0\": 1.92311, \"1\": 0.675672}, \"precision_policy\": \"mixed_float16\"}",
+      "checkpoint_path": "models/checkpoints/final_vgg16_finetuned_seed123_best.keras"
+    },
+    {
+      "run_id": "final_vgg16_finetuned_seed2026",
+      "date": "2026-12-17 15:16 UTC",
+      "author": "Aya Nasser Mohamed (24100509)",
+      "model": "vgg16_finetuned",
+      "preprocessing": "vgg16",
+      "optimizer": "adam",
+      "learning_rate": 3e-05,
+      "batch_size": 32,
+      "dropout_enabled": true,
+      "dropout_rate": 0.4,
+      "augmentation_enabled": true,
+      "class_weights_enabled": true,
+      "base_filters": "N/A",
+      "random_seed": 2026,
+      "epochs_trained": 11,
+      "training_time_sec": 463.87,
+      "under_30_min": true,
+      "total_params": 14846273,
+      "trainable_params": 7211009,
+      "train_loss": 0.05366,
+      "train_accuracy": 0.9808,
+      "val_loss": 0.07488,
+      "val_accuracy": 0.97297,
+      "val_precision": 0.99822,
+      "val_pneumonia_recall": 0.96558,
+      "val_specificity": 0.9949,
+      "val_f1": 0.98163,
+      "val_macro_f1": 0.96527,
+      "val_roc_auc": 0.99831,
+      "val_opt_threshold": 0.11,
+      "val_opt_macro_f1": 0.97471,
+      "val_opt_pneumonia_recall": 0.98107,
+      "val_opt_specificity": 0.97959,
+      "hyperparameters_json": "{\"model_type\": \"vgg16_finetuned\", \"preprocessing\": \"vgg16\", \"optimizer\": \"adam\", \"learning_rate\": 3e-05, \"momentum\": 0.9, \"batch_size\": 32, \"base_filters\": null, \"dense_units\": 256, \"use_dropout\": true, \"dropout_rate\": 0.4, \"augmentation_enabled\": true, \"class_weights_enabled\": true, \"class_weights\": {\"0\": 1.92311, \"1\": 0.675672}, \"precision_policy\": \"mixed_float16\"}",
+      "checkpoint_path": "models/checkpoints/final_vgg16_finetuned_seed2026_best.keras"
+    }
+  ],
+  "model_size_mb": 111.7439,
+  "single_image_latency_ms": 27.44,
+  "tflite_benchmark": {
+    "keras_fp32": {
+      "path": "models/final/pneumonia_final_model.keras",
+      "size_mb": 111.7439,
+      "single_image_latency_ms": 27.44,
+      "test_macro_f1": 0.8302,
+      "test_pneumonia_recall": 0.9949,
+      "test_specificity": 0.6239,
+      "test_roc_auc": 0.9812
+    },
+    "tflite_fp16": {
+      "path": "models/final/pneumonia_final_tflite_fp16.tflite",
+      "size_mb": 28.3357,
+      "size_reduction_pct": 74.64,
+      "single_image_latency_ms": 368.0,
+      "test_macro_f1": 0.8302,
+      "test_pneumonia_recall": 0.9949,
+      "test_specificity": 0.6239,
+      "test_roc_auc": 0.9812
+    },
+    "tflite_dynamic_int8": {
+      "path": "models/final/pneumonia_final_tflite_dynamic_int8.tflite",
+      "size_mb": 14.2361,
+      "size_reduction_pct": 87.26,
+      "single_image_latency_ms": 418.3,
+      "test_macro_f1": 0.8361,
+      "test_pneumonia_recall": 0.9974,
+      "test_specificity": 0.6325,
+      "test_roc_auc": 0.9814
+    }
+  },
+  "three_seed_test_summary": {
+    "accuracy": {
+      "mean": 0.84562,
+      "std": 0.00883
+    },
+    "precision": {
+      "mean": 0.80409,
+      "std": 0.00967
+    },
+    "pneumonia_recall": {
+      "mean": 0.99573,
+      "std": 0.00148
+    },
+    "specificity": {
+      "mean": 0.59544,
+      "std": 0.02504
+    },
+    "f1": {
+      "mean": 0.88968,
+      "std": 0.00555
+    },
+    "macro_f1": {
+      "mean": 0.81629,
+      "std": 0.01216
+    },
+    "roc_auc": {
+      "mean": 0.98105,
+      "std": 0.00046
+    }
+  },
+  "team_members": [
+    {
+      "task": "Task 1",
+      "name": "Nada Hesham Hassan (24100651)",
+      "student_id": "24100651",
+      "role": "Tech Lead & Data Engineering Lead"
+    },
+    {
+      "task": "Task 2",
+      "name": "Ali Mohamed Ali (24100583)",
+      "student_id": "24100583",
+      "role": "Baseline & Model Architect"
+    },
+    {
+      "task": "Task 3",
+      "name": "Mohamed Tarek Ahmed (22100190)",
+      "student_id": "22100190",
+      "role": "Experimentation & Stability Engineer"
+    },
+    {
+      "task": "Task 4",
+      "name": "Aya Nasser Mohamed (24100509)",
+      "student_id": "24100509",
+      "role": "Evaluation, Error Analysis & Deployment Engineer"
+    }
+  ]
+}
