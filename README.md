@@ -17,8 +17,8 @@
 
 All four team members own an independent modular work package, a dedicated GitHub feature branch, logged neural network experiments inside [`experiments/experiment_log.csv`](experiments/experiment_log.csv), corresponding sections of the IEEE technical report, and **3 slides (2.5 minutes each)** in the 10-minute team presentation.
 
-| Task | Student Name | Student ID | Role | Feature Branch | Presentation |
-| :---: | :--- | :---: | :--- | :--- | :---: |
+| Task | Student Name | Student ID | Role | Feature Branch |
+| :---: | :--- | :---: | :--- | :--- |
 | **Task 1** | **Nada Hesham Hassan** | `24100651` | Tech Lead & Data Engineering Lead | `feat/setup-data-eda` |
 | **Task 2** | **Ali Mohamed Ali** | `24100583` | Baseline & Model Architect | `feat/baselines-architectures` |
 | **Task 3** | **Mohamed Tarek Ahmed** | `22100190` | Experimentation & Stability Engineer | `feat/experiments-tuning-seeds` |
