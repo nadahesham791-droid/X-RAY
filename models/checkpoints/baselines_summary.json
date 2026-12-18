@@ -1,0 +1,73 @@
+{
+  "majority_class": {
+    "majority_class_index": 1,
+    "majority_class_name": "PNEUMONIA",
+    "train_positive_prior": 0.74,
+    "val_metrics": {
+      "threshold": 0.5,
+      "accuracy": 0.7477477477477478,
+      "precision": 0.7477477477477478,
+      "recall": 1.0,
+      "pneumonia_recall": 1.0,
+      "specificity": 0.0,
+      "f1": 0.8556701030927835,
+      "macro_f1": 0.42783505154639173,
+      "f2_pneumonia": 0.9367945823927766,
+      "roc_auc": 0.5,
+      "pr_auc": 0.7477477477477478,
+      "tn": 0,
+      "fp": 196,
+      "fn": 0,
+      "tp": 581
+    },
+    "interpretation_note": "Predicts PNEUMONIA for every radiograph: achieves deceptive accuracy equal to the majority-class frequency and 100% Pneumonia Recall, but 0% Specificity (every healthy child is misclassified as sick)."
+  },
+  "single_layer_mlp": {
+    "image_size": [
+      64,
+      64
+    ],
+    "total_params": 1573121,
+    "epochs_trained": 17,
+    "training_time_sec": 63.29,
+    "class_weights_used": {
+      "0": 1.92311,
+      "1": 0.675672
+    },
+    "val_metrics_at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.954954954954955,
+      "precision": 0.972318339100346,
+      "recall": 0.9672977624784854,
+      "pneumonia_recall": 0.9672977624784854,
+      "specificity": 0.9183673469387755,
+      "f1": 0.9698015530629853,
+      "macro_f1": 0.9405969790631382,
+      "f2_pneumonia": 0.9682977257064094,
+      "roc_auc": 0.9896729776247848,
+      "pr_auc": 0.9963364355134992,
+      "tn": 180,
+      "fp": 16,
+      "fn": 19,
+      "tp": 562
+    },
+    "optimal_val_threshold": 0.42,
+    "val_metrics_at_opt_threshold": {
+      "threshold": 0.42000000000000004,
+      "accuracy": 0.9601029601029601,
+      "precision": 0.9708904109589042,
+      "recall": 0.9759036144578314,
+      "pneumonia_recall": 0.9759036144578314,
+      "specificity": 0.9132653061224489,
+      "f1": 0.9733905579399141,
+      "macro_f1": 0.9468495206152012,
+      "f2_pneumonia": 0.9748968363136176,
+      "roc_auc": 0.9896729776247848,
+      "pr_auc": 0.9963364355134992,
+      "tn": 179,
+      "fp": 17,
+      "fn": 14,
+      "tp": 567
+    }
+  }
+}
