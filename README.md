@@ -19,21 +19,21 @@ All four team members own an independent modular work package, a dedicated GitHu
 
 | Task | Student Name | Student ID | Role | Feature Branch | Presentation |
 | :---: | :--- | :---: | :--- | :--- | :---: |
-| **Task 1** | **Nada Hesham Hassan** | `24100651` | Tech Lead & Data Engineering Lead | `feat/setup-data-eda` | Slides 1–3 (`0:00–2:30`) |
-| **Task 2** | **Ali Mohamed Ali** | `24100583` | Baseline & Model Architect | `feat/baselines-architectures` | Slides 4–6 (`2:30–5:00`) |
-| **Task 3** | **Mohamed Tarek Ahmed** | `22100190` | Experimentation & Stability Engineer | `feat/experiments-tuning-seeds` | Slides 7–9 (`5:00–7:30`) |
-| **Task 4** | **Aya Nasser Mohamed** | `24100509` | Evaluation, Error Analysis & Deployment Engineer | `feat/eval-error-deployment` | Slides 10–12 (`7:30–10:00`) |
+| **Task 1** | **Nada Hesham Hassan** | `24100651` | Tech Lead & Data Engineering Lead | `feat/setup-data-eda` |
+| **Task 2** | **Ali Mohamed Ali** | `24100583` | Baseline & Model Architect | `feat/baselines-architectures` |
+| **Task 3** | **Mohamed Tarek Ahmed** | `22100190` | Experimentation & Stability Engineer | `feat/experiments-tuning-seeds` |
+| **Task 4** | **Aya Nasser Mohamed** | `24100509` | Evaluation, Error Analysis & Deployment Engineer | `feat/eval-error-deployment` |
 
 ### Detailed Per-Member Ownership
 
-#### Task 1 — Nada Hesham Hassan (`24100651`) · *Tech Lead & Data Engineering Lead*
+#### Nada Hesham Hassan (`24100651`) · *Tech Lead & Data Engineering Lead*
 - **Responsibilities:** Problem formulation, repository architecture & YAML configs, automatic dataset download & integrity audit (excluding 2 corrupted JPEGs & 26 internal dev MD5 duplicates), leak-free patient-grouped 85/15 split (`StratifiedGroupKFold(group=patient_id)` with `0` train–val patient/MD5 overlap), 6 interpreted EDA figures, shared preprocessing & clinically bounded training-only augmentation, balanced training class weights, and PR code reviews.
 - **Owned Files:** `README.md`, `requirements.txt`, `configs/*.yaml`, `data/download_dataset.py`, `src/utils.py`, `src/data.py`, `src/eda.py`, `src/preprocessing.py`, `src/augmentation.py`, `tests/test_data.py`, `notebooks/01_setup_audit_eda_baselines.ipynb`.
 - **Logged Neural Network Experiments (4 runs):**
   - **Ablation #2:** Medical Data Augmentation ON vs. OFF (`Val ROC-AUC 0.9738 vs. 0.9655`; `NORMAL Specificity 97.45% vs. 94.90%`).
   - **Ablation #3:** Class Weights ON vs. OFF (`NORMAL Specificity +10.72 pp: 80.61% → 91.33%`).
 
-#### Task 2 — Ali Mohamed Ali (`24100583`) · *Baseline & Model Architect*
+#### Ali Mohamed Ali (`24100583`) · *Baseline & Model Architect*
 - **Responsibilities:** Implementing both non-deep baselines (Majority Class & `64×64` 1-Hidden-Layer MLP), designing all three TensorFlow/Keras architectures (Model A Custom 4-Block CNN, Model B VGG16 Frozen Transfer Learning, Model C VGG16 Fine-Tuned `block5`), exact hand-calculated parameter proofs matching `model.summary()` (`diff = 0` verified in `pytest`), regularization design, and executed manual **`tf.GradientTape`** backpropagation verification.
 - **Owned Files:** `src/baselines.py`, `src/models.py`, `src/gradient_tape_demo.py`, `tests/test_models.py`, `notebooks/02_models_and_gradient_tape.ipynb`.
 - **Logged Neural Network Experiments (7 runs + Baselines & GradientTape):**
@@ -42,7 +42,7 @@ All four team members own an independent modular work package, a dedicated GitHu
   - **Ablation #4:** VGG16 Frozen vs. Fine-Tuned `block5` (`Val Macro-F1 0.9335 → 0.9558`, `Specificity 93.88% → 99.49%`, `ROC-AUC 0.9868 → 0.9975`).
   - **Manual `tf.GradientTape`:** Verified monotonic BCE loss drop `0.7227 → 0.6436` (Step 1) `→ 0.5188` (Step 5), L2 weight delta `0.2725`.
 
-#### Task 3 — Mohamed Tarek Ahmed (`22100190`) · *Experimentation & Stability Engineer*
+#### Mohamed Tarek Ahmed (`22100190`) · *Experimentation & Stability Engineer*
 - **Responsibilities:** Training loop orchestration (`EarlyStopping`, `ReduceLROnPlateau`, `ModelCheckpoint`, `mixed_float16`), controlled experiment runner, logging all 27 runs to CSV (`experiment_log.csv`, `tuning_results.csv`, `ablation_results.csv`, `final_three_seed_results.csv`), `< 30 min` Colab T4 runtime benchmarking, controlled optimizer comparison, one-factor-at-a-time hyperparameter sweeps, and multi-seed stability training (`Mean ± Std`).
 - **Owned Files:** `src/train.py`, `src/experiment_runner.py`, `configs/experiments.yaml`, `experiments/*.csv`, `notebooks/03_tuning_and_ablations.ipynb`, `notebooks/04_final_three_seeds.ipynb`.
 - **Logged Neural Network Experiments (14 runs):**
@@ -50,7 +50,7 @@ All four team members own an independent modular work package, a dedicated GitHu
   - **One-Factor Tuning:** 3 Learning Rates (`1e-4, 1e-3, 5e-3`), 3 Batch Sizes (`16, 32, 64`), and 3 Architecture Filter Widths (`16, 32, 64`).
   - **Final Stability Training:** Model C across Random Seeds `42` & `123` (combined with Seed `2026` → `Val ROC-AUC 0.9983 ± 0.0002`, `Test ROC-AUC 0.9810 ± 0.0005`).
 
-#### Task 4 — Aya Nasser Mohamed (`24100509`) · *Evaluation, Error Analysis & Deployment Engineer*
+#### Aya Nasser Mohamed (`24100509`) · *Evaluation, Error Analysis & Deployment Engineer*
 - **Responsibilities:** Single locked evaluation on the untouched 624-image held-out test set (Confusion Matrices, ROC/PR curves, per-class metrics), 20-scan **Grad-CAM Error Analysis** uncovering the `NORMAL2-IM-*` acquisition cohort shift (16/18 inspected FPs) and testing the concrete threshold recalibration fix (`0.12 → 0.50`, `-55.7%` FPs), bit-exact shared inference pipeline (`src/inference.py`, `src/predict.py`), **Bonus TFLite FP16/Int8 Quantization**, **5-Page Responsive FastAPI Medical AI Web Dashboard (`app/`)**, and **GitHub Actions CI (`12/12 pytest`)**.
 - **Owned Files:** `src/evaluate.py`, `src/error_analysis.py`, `src/inference.py`, `src/predict.py`, `app/server.py`, `app/static/`, `tests/test_inference.py`, `.github/workflows/ci.yml`, `notebooks/05_test_evaluation_error_analysis_demo.ipynb`.
 - **Logged Neural Network Experiments (2 runs + Test Eval & Quantization):**
