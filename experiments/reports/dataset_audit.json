@@ -1,0 +1,61 @@
+{
+  "total_valid_images": 5854,
+  "corrupted_images_count": 2,
+  "corrupted_files": [
+    {
+      "filepath": "/content/local_data/chest_xray/train/NORMAL/IM-0515-0001.jpeg",
+      "error": "cannot identify image file '/content/local_data/chest_xray/train/NORMAL/IM-0515-0001.jpeg'"
+    },
+    {
+      "filepath": "/content/local_data/chest_xray/train/PNEUMONIA/person55_bacteria_264.jpeg",
+      "error": "cannot identify image file '/content/local_data/chest_xray/train/PNEUMONIA/person55_bacteria_264.jpeg'"
+    }
+  ],
+  "meets_aie231_min_5000": true,
+  "original_split_counts": {
+    "test": {
+      "NORMAL": 234,
+      "PNEUMONIA": 390
+    },
+    "train": {
+      "NORMAL": 1340,
+      "PNEUMONIA": 3874
+    },
+    "val": {
+      "NORMAL": 8,
+      "PNEUMONIA": 8
+    }
+  },
+  "overall_class_counts": {
+    "PNEUMONIA": 4272,
+    "NORMAL": 1582
+  },
+  "subtype_counts": {
+    "bacteria": 2779,
+    "normal": 1582,
+    "virus": 1493
+  },
+  "pneumonia_to_normal_ratio": 2.7004,
+  "image_modes": {
+    "L": 5571,
+    "RGB": 283
+  },
+  "width_stats": {
+    "min": 384,
+    "median": 1281.0,
+    "max": 2916
+  },
+  "height_stats": {
+    "min": 127,
+    "median": 888.0,
+    "max": 2713
+  },
+  "exact_duplicate_rows": 62,
+  "unique_md5_count": 5822,
+  "near_duplicate_dhash_rows": 1688,
+  "patient_id_coverage_ratio": 1.0,
+  "unique_patient_ids": 3117,
+  "cross_split_dev_vs_test_exact_md5_overlap": 0,
+  "cross_split_dev_vs_test_near_dhash_overlap": 129,
+  "cross_split_dev_vs_test_patient_overlap": 170
+}
