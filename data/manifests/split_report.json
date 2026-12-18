@@ -1,0 +1,38 @@
+{
+  "split_method": "StratifiedGroupKFold(n_splits=7, group=patient_id)",
+  "seed": 42,
+  "target_val_ratio_of_dev": 0.15,
+  "actual_val_ratio_of_dev": 0.1493,
+  "used_patient_grouping": true,
+  "patient_id_coverage_in_dev": 1.0,
+  "patient_limitation_note": "Patient IDs were parsed directly from Kermany et al. filenames; zero patient_id overlap verified between train and validation splits.",
+  "removed_dev_cross_test_exact_duplicates": 0,
+  "removed_dev_internal_exact_duplicates": 26,
+  "counts": {
+    "train": {
+      "total": 4427,
+      "NORMAL": 1151,
+      "PNEUMONIA": 3276,
+      "share_of_total": 0.7596
+    },
+    "val": {
+      "total": 777,
+      "NORMAL": 196,
+      "PNEUMONIA": 581,
+      "share_of_total": 0.1333
+    },
+    "test": {
+      "total": 624,
+      "NORMAL": 234,
+      "PNEUMONIA": 390,
+      "share_of_total": 0.1071
+    }
+  },
+  "leakage_checks": {
+    "train_val_md5_overlap": 0,
+    "train_test_md5_overlap": 0,
+    "val_test_md5_overlap": 0,
+    "train_val_patient_overlap": 0,
+    "train_test_patient_overlap": 142
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "source": "kagglehub",
+  "identifier": "paultimothymooney/chest-xray-pneumonia",
+  "url": "https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia",
+  "license": "CC BY 4.0",
+  "filenames_preserved": true,
+  "downloaded_at_utc": "2026-12-17T13:02:40.418725+00:00",
+  "output_dir": "/content/local_data/chest_xray",
+  "verified_counts": {
+    "train": {
+      "NORMAL": 1341,
+      "PNEUMONIA": 3875
+    },
+    "val": {
+      "NORMAL": 8,
+      "PNEUMONIA": 8
+    },
+    "test": {
+      "NORMAL": 234,
+      "PNEUMONIA": 390
+    }
+  },
+  "total_images": 5856,
+  "fallback_errors": {},
+  "citation": "Kermany, D. S., Goldbaum, M., Cai, W., et al. (2018). Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning. Cell, 172(5), 1122-1131.e9. DOI: 10.1016/j.cell.2018.02.010"
+}
