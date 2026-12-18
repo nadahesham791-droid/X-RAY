@@ -1,0 +1,64 @@
+# Base configuration shared across all AIE231 Chest X-Ray Pneumonia experiments
+project:
+  name: "AI-Based Pneumonia Detection from Chest X-Ray Images"
+  course: "AIE231 - Neural Networks"
+  positive_class: "PNEUMONIA"
+  positive_class_index: 1
+  class_names:
+    - "NORMAL"
+    - "PNEUMONIA"
+  primary_metric: "macro_f1"
+  clinical_guard_metric: "pneumonia_recall"
+
+paths:
+  raw_data_dir: "data/raw/chest_xray"
+  manifests_dir: "data/manifests"
+  experiments_dir: "experiments"
+  plots_dir: "experiments/plots"
+  reports_dir: "experiments/reports"
+  checkpoints_dir: "models/checkpoints"
+  final_model_dir: "models/final"
+  metadata_dir: "models/metadata"
+
+data:
+  image_size: [224, 224]
+  mlp_image_size: [64, 64]
+  channels: 3
+  val_split_ratio: 0.15
+  split_seed: 42
+  use_patient_group_split: true
+  use_class_weights: true
+  cache_in_memory: false
+
+augmentation:
+  enabled: true
+  rotation_factor: 0.03       # ~ +/- 10.8 degrees (clinically plausible patient positioning)
+  zoom_factor: 0.10           # +/- 10% zoom
+  translation_factor: 0.05    # +/- 5% horizontal/vertical shift
+  contrast_lower: 0.90        # mild scanner exposure contrast variation
+  contrast_upper: 1.10
+  brightness_max_delta: 12.0  # mild brightness jitter in [0, 255] scale
+  horizontal_flip: false      # disabled by default: human heart is anatomically left-sided
+  vertical_flip: false        # strictly disabled: upside-down chest radiographs are non-physical
+
+training:
+  seed: 42
+  epochs: 20
+  batch_size: 32
+  optimizer: "adam"
+  learning_rate: 0.001
+  momentum: 0.9
+  early_stopping_patience: 5
+  reduce_lr_patience: 2
+  reduce_lr_factor: 0.5
+  min_lr: 0.000001
+  mixed_precision: true       # auto-enabled only when GPU is available
+  max_allowed_minutes: 30.0
+  default_threshold: 0.50
+  tune_threshold_on_val: true
+  min_specificity_constraint: 0.70
+
+final_seeds:
+  - 42
+  - 123
+  - 2026

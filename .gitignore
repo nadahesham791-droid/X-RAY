@@ -1,0 +1,49 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+.last_zip_mtime
+
+# Raw datasets & large artifacts (never commit to GitHub)
+data/raw/
+data/processed/
+data/cache/
+*.zip
+*.tar.gz
+*.tfrecord
+
+# Large checkpoints & >100MB Keras weights (excluded from GitHub 100MB file limit;
+# lightweight TFLite FP16 28MB, Int8 14MB, and 5MB Custom CNN in models/final/ ARE tracked!)
+models/checkpoints/*.keras
+models/checkpoints/*.h5
+models/final/pneumonia_final_model.keras
+models/final/*.h5
+
+# Credentials & environment secrets
+.env
+kaggle.json
+*.pem
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# LaTeX build intermediates
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.bbl
+report/*.blg

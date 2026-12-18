@@ -1,0 +1,62 @@
+# Controlled experimentation suite (One-Factor-at-a-Time tuning & 4 mandatory ablations)
+# Reference configuration: Model A (Custom CNN) with Adam, LR=1e-3, BS=32, base_filters=32, seed=42
+reference_config: "configs/cnn.yaml"
+
+optimizer_comparison:
+  author: "Member_4_Experimentation"
+  # Strictly controlled: identical LR (0.001), batch size (32), architecture, augmentation, and seed (42)
+  runs:
+    - { run_id: "opt_sgd", optimizer: "sgd", learning_rate: 0.001, momentum: 0.0 }
+    - { run_id: "opt_sgd_momentum", optimizer: "sgd_momentum", learning_rate: 0.001, momentum: 0.9 }
+    - { run_id: "opt_adam", optimizer: "adam", learning_rate: 0.001, momentum: 0.0 }
+
+hyperparameter_tuning:
+  author: "Member_4_Experimentation"
+  learning_rates:
+    - { run_id: "tune_lr_1e-4", learning_rate: 0.0001 }
+    - { run_id: "tune_lr_1e-3", learning_rate: 0.001 }
+    - { run_id: "tune_lr_5e-3", learning_rate: 0.005 }
+  batch_sizes:
+    - { run_id: "tune_bs_16", batch_size: 16 }
+    - { run_id: "tune_bs_32", batch_size: 32 }
+    - { run_id: "tune_bs_64", batch_size: 64 }
+  architecture_base_filters:
+    - { run_id: "tune_arch_f16", base_filters: 16 }
+    - { run_id: "tune_arch_f32", base_filters: 32 }
+    - { run_id: "tune_arch_f64", base_filters: 64 }
+
+ablation_studies:
+  - study_id: "ablation_1_dropout"
+    author: "Member_3_ModelArchitect"
+    question: "Does Dropout reduce overfitting and improve validation Macro-F1 on Custom CNN?"
+    hypothesis: "Enabling Dropout (0.4) narrows the train-val loss gap and yields higher validation Macro-F1."
+    base_config: "configs/cnn.yaml"
+    variants:
+      - { run_id: "abl1_dropout_on", label: "Dropout ON (0.4)", overrides: { "model.use_dropout": true, "model.dropout_rate": 0.4 } }
+      - { run_id: "abl1_dropout_off", label: "Dropout OFF (0.0)", overrides: { "model.use_dropout": false, "model.dropout_rate": 0.0 } }
+
+  - study_id: "ablation_2_augmentation"
+    author: "Member_2_DataEngineer"
+    question: "Does medically constrained data augmentation improve validation generalization?"
+    hypothesis: "Applying rotation, zoom, translation, and mild contrast/brightness jitter to training images reduces overfitting."
+    base_config: "configs/cnn.yaml"
+    variants:
+      - { run_id: "abl2_aug_on", label: "Augmentation ON", overrides: { "augmentation.enabled": true } }
+      - { run_id: "abl2_aug_off", label: "Augmentation OFF", overrides: { "augmentation.enabled": false } }
+
+  - study_id: "ablation_3_class_weights"
+    author: "Member_2_DataEngineer"
+    question: "Do inverse-frequency class weights improve minority-class (NORMAL) recall/specificity without collapsing Pneumonia recall?"
+    hypothesis: "Because NORMAL is the minority class (~26%), class weighting increases NORMAL Specificity/Recall and raises overall Macro-F1."
+    base_config: "configs/cnn.yaml"
+    variants:
+      - { run_id: "abl3_cw_on", label: "Class Weights ON", overrides: { "data.use_class_weights": true } }
+      - { run_id: "abl3_cw_off", label: "Class Weights OFF", overrides: { "data.use_class_weights": false } }
+
+  - study_id: "ablation_4_vgg16_finetune"
+    author: "Member_3_ModelArchitect"
+    question: "Does unfreezing VGG16 block5 with a small learning rate outperform a frozen ImageNet VGG16 base?"
+    hypothesis: "Adapting high-level block5 convolutional filters to pediatric chest radiograph textures improves validation Macro-F1 and ROC-AUC."
+    variants:
+      - { run_id: "abl4_vgg16_frozen", label: "VGG16 Frozen Base", config: "configs/vgg16_frozen.yaml" }
+      - { run_id: "abl4_vgg16_finetuned", label: "VGG16 Fine-Tuned (block5)", config: "configs/vgg16_finetuned.yaml" }

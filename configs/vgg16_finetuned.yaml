@@ -1,0 +1,27 @@
+# Model C: Fine-tuned VGG16 (unfreezing block5 only with small learning rate)
+base_config: "configs/base.yaml"
+
+experiment:
+  run_id: "model_c_vgg16_finetuned"
+  author: "Member_3_ModelArchitect"
+  description: "Model C: VGG16 initialized from best Model B checkpoint, unfreezing block5 with low LR"
+
+model:
+  type: "vgg16_finetuned"
+  preprocessing: "vgg16"
+  weights: "imagenet"
+  init_from_checkpoint: "models/checkpoints/model_b_vgg16_frozen_best.keras"
+  dense_units: 256
+  use_dropout: true
+  dropout_rate: 0.4
+  head_dropout_rate: 0.3
+  unfreeze_last_block: true
+  unfreeze_prefix: "block5"
+
+training:
+  epochs: 15
+  batch_size: 32
+  optimizer: "adam"
+  learning_rate: 0.00003      # Small LR to preserve lower-level ImageNet features
+  early_stopping_patience: 4
+  reduce_lr_patience: 2

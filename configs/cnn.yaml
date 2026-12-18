@@ -1,0 +1,25 @@
+# Model A: Custom CNN trained from scratch
+base_config: "configs/base.yaml"
+
+experiment:
+  run_id: "model_a_custom_cnn"
+  author: "Member_1_TechLead"
+  description: "Model A: 4-block Custom CNN from scratch with BatchNorm, Dropout, and GAP"
+
+model:
+  type: "custom_cnn"
+  preprocessing: "cnn"        # Scales RGB pixels to [0, 1]
+  base_filters: 32            # Produces blocks: 32 -> 64 -> 128 -> 256
+  num_blocks: 4
+  kernel_size: 3
+  dense_units: 128
+  use_batchnorm: true
+  use_dropout: true
+  dropout_rate: 0.4
+
+training:
+  epochs: 25
+  batch_size: 32
+  optimizer: "adam"
+  learning_rate: 0.001
+  early_stopping_patience: 5

@@ -1,0 +1,24 @@
+# Model B: Pretrained VGG16 (ImageNet) with frozen convolutional base
+base_config: "configs/base.yaml"
+
+experiment:
+  run_id: "model_b_vgg16_frozen"
+  author: "Member_3_ModelArchitect"
+  description: "Model B: VGG16 ImageNet transfer learning with frozen base and GAP classification head"
+
+model:
+  type: "vgg16_frozen"
+  preprocessing: "vgg16"      # Uses tf.keras.applications.vgg16.preprocess_input once
+  weights: "imagenet"
+  dense_units: 256
+  use_dropout: true
+  dropout_rate: 0.4
+  head_dropout_rate: 0.3
+  unfreeze_last_block: false
+
+training:
+  epochs: 20
+  batch_size: 32
+  optimizer: "adam"
+  learning_rate: 0.0005
+  early_stopping_patience: 5
