@@ -1,0 +1,40 @@
+{
+  "threshold_evaluated": 0.12,
+  "total_test_images": 624,
+  "total_misclassified": 90,
+  "false_negatives": 2,
+  "false_positives": 88,
+  "samples_inspected": 20,
+  "meets_min_20_requirement": true,
+  "most_common_confusion": "False Positives (NORMAL misclassified as PNEUMONIA)",
+  "failure_category_counts": {
+    "False Positive (Normal Misclassified as Pneumonia - High-Confidence Confounding Pattern)": 67,
+    "False Positive (Normal Misclassified as Pneumonia - Borderline / Subtle Opacity)": 20,
+    "False Negative (Bacterial Pneumonia - High-Confidence Confounding Pattern)": 2,
+    "False Positive (Normal Misclassified as Pneumonia - Poor Exposure / Contrast Artifact)": 1
+  },
+  "subtype_error_breakdown": [
+    {
+      "subtype": "bacteria",
+      "total": 242,
+      "errors": 2,
+      "error_rate": 0.0083,
+      "mean_pneumonia_prob": 0.9764
+    },
+    {
+      "subtype": "normal",
+      "total": 234,
+      "errors": 88,
+      "error_rate": 0.3761,
+      "mean_pneumonia_prob": 0.2037
+    },
+    {
+      "subtype": "virus",
+      "total": 148,
+      "errors": 0,
+      "error_rate": 0.0,
+      "mean_pneumonia_prob": 0.979
+    }
+  ],
+  "proposed_concrete_fix": "Validation-set decision threshold optimization (evaluated in src/evaluate.py comparing default 0.50 vs validation-selected threshold under Specificity >= 0.70) combined with stronger exposure/contrast regularization to counter Kermany test-set acquisition shift."
+}

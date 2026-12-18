@@ -1,0 +1,25 @@
+layer_name,layer_type,output_shape,trainable,formula,hand_params,keras_params,match
+input_layer,InputLayer,"(None, 224, 224, 3)",False,0 (parameter-free),0,0,True
+block1_conv1,Conv2D,"(None, 224, 224, 64)",False,(3x3x3 + 1) x 64,1792,1792,True
+block1_conv2,Conv2D,"(None, 224, 224, 64)",False,(3x3x64 + 1) x 64,36928,36928,True
+block1_pool,MaxPooling2D,"(None, 112, 112, 64)",False,0 (parameter-free),0,0,True
+block2_conv1,Conv2D,"(None, 112, 112, 128)",False,(3x3x64 + 1) x 128,73856,73856,True
+block2_conv2,Conv2D,"(None, 112, 112, 128)",False,(3x3x128 + 1) x 128,147584,147584,True
+block2_pool,MaxPooling2D,"(None, 56, 56, 128)",False,0 (parameter-free),0,0,True
+block3_conv1,Conv2D,"(None, 56, 56, 256)",False,(3x3x128 + 1) x 256,295168,295168,True
+block3_conv2,Conv2D,"(None, 56, 56, 256)",False,(3x3x256 + 1) x 256,590080,590080,True
+block3_conv3,Conv2D,"(None, 56, 56, 256)",False,(3x3x256 + 1) x 256,590080,590080,True
+block3_pool,MaxPooling2D,"(None, 28, 28, 256)",False,0 (parameter-free),0,0,True
+block4_conv1,Conv2D,"(None, 28, 28, 512)",False,(3x3x256 + 1) x 512,1180160,1180160,True
+block4_conv2,Conv2D,"(None, 28, 28, 512)",False,(3x3x512 + 1) x 512,2359808,2359808,True
+block4_conv3,Conv2D,"(None, 28, 28, 512)",False,(3x3x512 + 1) x 512,2359808,2359808,True
+block4_pool,MaxPooling2D,"(None, 14, 14, 512)",False,0 (parameter-free),0,0,True
+block5_conv1,Conv2D,"(None, 14, 14, 512)",False,(3x3x512 + 1) x 512,2359808,2359808,True
+block5_conv2,Conv2D,"(None, 14, 14, 512)",False,(3x3x512 + 1) x 512,2359808,2359808,True
+block5_conv3,Conv2D,"(None, 14, 14, 512)",False,(3x3x512 + 1) x 512,2359808,2359808,True
+block5_pool,MaxPooling2D,"(None, 7, 7, 512)",False,0 (parameter-free),0,0,True
+global_avg_pool,GlobalAveragePooling2D,"(None, 512)",True,0 (parameter-free),0,0,True
+dropout_gap,Dropout,"(None, 512)",True,0 (parameter-free),0,0,True
+dense_head,Dense,"(None, 256)",True,512 x 256 + 256,131328,131328,True
+dropout_head,Dropout,"(None, 256)",True,0 (parameter-free),0,0,True
+output_sigmoid,Dense,"(None, 1)",True,256 x 1 + 1,257,257,True

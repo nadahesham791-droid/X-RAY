@@ -1,0 +1,23 @@
+layer_name,layer_type,output_shape,trainable,formula,hand_params,keras_params,match
+input_xray,InputLayer,"(None, 224, 224, 3)",True,0 (parameter-free),0,0,True
+conv_block1,Conv2D,"(None, 224, 224, 32)",True,(3x3x3 + 1) x 32,896,896,True
+bn_block1,BatchNormalization,"(None, 224, 224, 32)",True,4 x 32 (64T + 64NT),128,128,True
+relu_block1,ReLU,"(None, 224, 224, 32)",True,0 (parameter-free),0,0,True
+pool_block1,MaxPooling2D,"(None, 112, 112, 32)",True,0 (parameter-free),0,0,True
+conv_block2,Conv2D,"(None, 112, 112, 64)",True,(3x3x32 + 1) x 64,18496,18496,True
+bn_block2,BatchNormalization,"(None, 112, 112, 64)",True,4 x 64 (128T + 128NT),256,256,True
+relu_block2,ReLU,"(None, 112, 112, 64)",True,0 (parameter-free),0,0,True
+pool_block2,MaxPooling2D,"(None, 56, 56, 64)",True,0 (parameter-free),0,0,True
+conv_block3,Conv2D,"(None, 56, 56, 128)",True,(3x3x64 + 1) x 128,73856,73856,True
+bn_block3,BatchNormalization,"(None, 56, 56, 128)",True,4 x 128 (256T + 256NT),512,512,True
+relu_block3,ReLU,"(None, 56, 56, 128)",True,0 (parameter-free),0,0,True
+pool_block3,MaxPooling2D,"(None, 28, 28, 128)",True,0 (parameter-free),0,0,True
+conv_block4,Conv2D,"(None, 28, 28, 256)",True,(3x3x128 + 1) x 256,295168,295168,True
+bn_block4,BatchNormalization,"(None, 28, 28, 256)",True,4 x 256 (512T + 512NT),1024,1024,True
+relu_block4,ReLU,"(None, 28, 28, 256)",True,0 (parameter-free),0,0,True
+pool_block4,MaxPooling2D,"(None, 14, 14, 256)",True,0 (parameter-free),0,0,True
+global_avg_pool,GlobalAveragePooling2D,"(None, 256)",True,0 (parameter-free),0,0,True
+dropout_gap,Dropout,"(None, 256)",True,0 (parameter-free),0,0,True
+dense_head,Dense,"(None, 128)",True,256 x 128 + 128,32896,32896,True
+dropout_head,Dropout,"(None, 128)",True,0 (parameter-free),0,0,True
+output_sigmoid,Dense,"(None, 1)",True,128 x 1 + 1,129,129,True
