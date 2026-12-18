@@ -1,0 +1,22 @@
+{
+  "failure_case": {
+    "filepath": "models/metadata/demo_samples/failure_case_NORMAL2-IM-0256-0001.jpeg",
+    "true_class": "NORMAL",
+    "subtype": "normal",
+    "predicted_class": "PNEUMONIA",
+    "pneumonia_prob": 1.0,
+    "failure_category": "False Positive (Normal Misclassified as Pneumonia - High-Confidence Confounding Pattern)"
+  },
+  "correct_normal": {
+    "filepath": "models/metadata/demo_samples/correct_normal_IM-0001-0001.jpeg",
+    "true_class": "NORMAL",
+    "subtype": "normal",
+    "pneumonia_prob": 0.0494
+  },
+  "correct_pneumonia": {
+    "filepath": "models/metadata/demo_samples/correct_pneumonia_person100_bacteria_475.jpeg",
+    "true_class": "PNEUMONIA",
+    "subtype": "bacteria",
+    "pneumonia_prob": 1.0
+  }
+}
